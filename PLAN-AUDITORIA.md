@@ -1,6 +1,6 @@
 # WindowsExplorerPersonal · Auditoría inicial
 
-Revisión estática iniciada en la rama `personal` de [WindowsExplorerPersonal](https://github.com/Mastermindjr/WindowsExplorerPersonal). Base [Teka 0.48.0](https://github.com/BaeronGreg/teka/commit/589f1a81b52e0c6b6f230de049ef19c2917b5925). [Primeros resultados](AUDITORIA-01.md). Pruebas de ejecución pendientes.
+Rama `personal` de [WindowsExplorerPersonal](https://github.com/Mastermindjr/WindowsExplorerPersonal). Base [Teka 0.48.0](https://github.com/BaeronGreg/teka/commit/589f1a81b52e0c6b6f230de049ef19c2917b5925). Ver [resultados y límites de las pruebas](AUDITORIA-02.md), [inventario](auditoria/inventario.json) y [procedimiento](auditoria/README.md). Este documento describe los criterios de aceptación, no pruebas superadas.
 
 ## 1. Preparar una copia trazable
 

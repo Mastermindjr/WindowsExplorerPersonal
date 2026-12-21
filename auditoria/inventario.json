@@ -1,0 +1,2351 @@
+{
+  "target": "x86_64-pc-windows-msvc",
+  "lock_count": 435,
+  "advisories": [
+    {
+      "id": "RUSTSEC-2026-0649",
+      "kind": "advisory",
+      "name": "serde_json",
+      "version": "1.0.154",
+      "windows": true,
+      "patched": [
+        ">=1.0.157"
+      ]
+    },
+    {
+      "id": "RUSTSEC-2026-0650",
+      "kind": "advisory",
+      "name": "serde_json",
+      "version": "1.0.154",
+      "windows": true,
+      "patched": [
+        ">=1.0.157"
+      ]
+    },
+    {
+      "id": "RUSTSEC-2026-0659",
+      "kind": "advisory",
+      "name": "serde_json",
+      "version": "1.0.154",
+      "windows": true,
+      "patched": [
+        ">=1.0.156"
+      ]
+    },
+    {
+      "id": "RUSTSEC-2026-0367",
+      "kind": "advisory",
+      "name": "zip",
+      "version": "2.6.1",
+      "windows": true,
+      "patched": [
+        ">=9.0.0"
+      ]
+    },
+    {
+      "id": "RUSTSEC-2026-0368",
+      "kind": "advisory",
+      "name": "zip",
+      "version": "2.6.1",
+      "windows": true,
+      "patched": [
+        ">=9.0.0"
+      ]
+    },
+    {
+      "id": "RUSTSEC-2026-0369",
+      "kind": "advisory",
+      "name": "zip",
+      "version": "2.6.1",
+      "windows": true,
+      "patched": [
+        ">=9.0.0"
+      ]
+    },
+    {
+      "id": "RUSTSEC-2026-0429",
+      "kind": "advisory",
+      "name": "zip",
+      "version": "2.6.1",
+      "windows": true,
+      "patched": [
+        ">=9.0.0"
+      ]
+    },
+    {
+      "id": "RUSTSEC-2026-0545",
+      "kind": "advisory",
+      "name": "zip",
+      "version": "2.6.1",
+      "windows": true,
+      "patched": [
+        ">=9.0.0"
+      ]
+    },
+    {
+      "id": "RUSTSEC-2026-0548",
+      "kind": "advisory",
+      "name": "zip",
+      "version": "2.6.1",
+      "windows": true,
+      "patched": [
+        ">=9.0.5"
+      ]
+    },
+    {
+      "id": "RUSTSEC-2026-0371",
+      "kind": "unmaintained",
+      "name": "zbus_names",
+      "version": "4.3.5",
+      "windows": false,
+      "patched": []
+    },
+    {
+      "id": "RUSTSEC-2026-0370",
+      "kind": "unmaintained",
+      "name": "zvariant",
+      "version": "5.15.1",
+      "windows": false,
+      "patched": []
+    },
+    {
+      "id": "RUSTSEC-2026-0372",
+      "kind": "unmaintained",
+      "name": "zvariant_derive",
+      "version": "5.15.1",
+      "windows": false,
+      "patched": []
+    }
+  ],
+  "packages": [
+    {
+      "name": "accesskit",
+      "version": "0.25.2",
+      "features": [],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "accesskit_consumer",
+      "version": "0.39.2",
+      "features": [],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "accesskit_windows",
+      "version": "0.35.2",
+      "features": [],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "accesskit_winit",
+      "version": "0.34.2",
+      "features": [
+        "accesskit_unix",
+        "async-io",
+        "default",
+        "rwh_06"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "adler2",
+      "version": "2.0.1",
+      "features": [],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "ahash",
+      "version": "0.8.15",
+      "features": [
+        "compile-time-rng",
+        "const-random",
+        "getrandom",
+        "no-rng",
+        "runtime-rng",
+        "std"
+      ],
+      "build_script": true,
+      "proc_macro": false
+    },
+    {
+      "name": "arboard",
+      "version": "3.7.0",
+      "features": [
+        "core-graphics",
+        "image",
+        "image-data",
+        "windows-sys"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "arrayref",
+      "version": "0.3.9",
+      "features": [],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "arrayvec",
+      "version": "0.7.9",
+      "features": [],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "autocfg",
+      "version": "1.5.1",
+      "features": [],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "base64",
+      "version": "0.23.1",
+      "features": [
+        "alloc",
+        "default",
+        "simd-unsafe",
+        "std"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "bitflags",
+      "version": "2.13.2",
+      "features": [],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "bumpalo",
+      "version": "3.20.4",
+      "features": [
+        "default"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "bytemuck",
+      "version": "1.25.2",
+      "features": [
+        "aarch64_simd",
+        "bytemuck_derive",
+        "derive",
+        "extern_crate_alloc",
+        "min_const_generics"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "bytemuck_derive",
+      "version": "1.12.1",
+      "features": [],
+      "build_script": false,
+      "proc_macro": true
+    },
+    {
+      "name": "byteorder-lite",
+      "version": "0.1.0",
+      "features": [
+        "default",
+        "std"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "cc",
+      "version": "1.12.0",
+      "features": [],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "cfg-if",
+      "version": "1.0.5",
+      "features": [],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "cfg_aliases",
+      "version": "0.2.2",
+      "features": [],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "clipboard-win",
+      "version": "5.4.3",
+      "features": [
+        "std"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "color",
+      "version": "0.3.3",
+      "features": [
+        "bytemuck",
+        "std"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "color_quant",
+      "version": "1.1.0",
+      "features": [],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "const-random",
+      "version": "0.1.20",
+      "features": [],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "const-random-macro",
+      "version": "0.1.18",
+      "features": [],
+      "build_script": false,
+      "proc_macro": true
+    },
+    {
+      "name": "crc32fast",
+      "version": "1.5.6",
+      "features": [
+        "default",
+        "std"
+      ],
+      "build_script": true,
+      "proc_macro": false
+    },
+    {
+      "name": "crossbeam-channel",
+      "version": "0.5.17",
+      "features": [
+        "default",
+        "std"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "crossbeam-utils",
+      "version": "0.8.23",
+      "features": [
+        "std"
+      ],
+      "build_script": true,
+      "proc_macro": false
+    },
+    {
+      "name": "crunchy",
+      "version": "0.2.4",
+      "features": [
+        "default",
+        "limit_128"
+      ],
+      "build_script": true,
+      "proc_macro": false
+    },
+    {
+      "name": "cursor-icon",
+      "version": "1.2.0",
+      "features": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "data-url",
+      "version": "0.3.2",
+      "features": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "document-features",
+      "version": "0.2.12",
+      "features": [
+        "default"
+      ],
+      "build_script": false,
+      "proc_macro": true
+    },
+    {
+      "name": "dpi",
+      "version": "0.1.2",
+      "features": [
+        "default",
+        "std"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "ecolor",
+      "version": "0.37.0",
+      "features": [
+        "bytemuck"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "eframe",
+      "version": "0.37.0",
+      "features": [
+        "accesskit",
+        "clipboard",
+        "default_fonts",
+        "glow"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "egui",
+      "version": "0.37.0",
+      "features": [
+        "bytemuck",
+        "default",
+        "default_fonts",
+        "monochrome_emoji_fonts"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "egui-winit",
+      "version": "0.37.0",
+      "features": [
+        "accesskit",
+        "arboard",
+        "bytemuck",
+        "clipboard",
+        "smithay-clipboard"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "egui_extras",
+      "version": "0.37.0",
+      "features": [
+        "default"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "egui_glow",
+      "version": "0.37.0",
+      "features": [],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "either",
+      "version": "1.19.0",
+      "features": [
+        "std",
+        "use_std"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "emath",
+      "version": "0.37.0",
+      "features": [
+        "bytemuck"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "enum-map",
+      "version": "3.1.0",
+      "features": [
+        "default",
+        "derive"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "enum-map-derive",
+      "version": "1.0.1",
+      "features": [],
+      "build_script": false,
+      "proc_macro": true
+    },
+    {
+      "name": "epaint",
+      "version": "0.37.0",
+      "features": [
+        "bytemuck",
+        "default_fonts",
+        "epaint_default_fonts",
+        "monochrome_emoji_fonts"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "epaint_default_fonts",
+      "version": "0.37.0",
+      "features": [
+        "default",
+        "monochrome_emoji_fonts"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "equivalent",
+      "version": "1.0.3",
+      "features": [],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "error-code",
+      "version": "3.4.0",
+      "features": [
+        "std"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "euclid",
+      "version": "0.22.14",
+      "features": [],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "fdeflate",
+      "version": "0.3.7",
+      "features": [],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "fearless_simd",
+      "version": "0.4.1",
+      "features": [
+        "std"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "filetime",
+      "version": "0.2.30",
+      "features": [],
+      "build_script": true,
+      "proc_macro": false
+    },
+    {
+      "name": "find-msvc-tools",
+      "version": "0.1.16",
+      "features": [],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "flate2",
+      "version": "1.1.11",
+      "features": [
+        "any_impl",
+        "default",
+        "miniz_oxide",
+        "runtime_detection",
+        "rust_backend"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "float-cmp",
+      "version": "0.9.0",
+      "features": [
+        "std"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "foldhash",
+      "version": "0.2.0",
+      "features": [],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "font-types",
+      "version": "0.12.7",
+      "features": [
+        "bytemuck",
+        "std"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "fontdb",
+      "version": "0.24.0",
+      "features": [
+        "fontconfig",
+        "fontconfig-parser",
+        "fs",
+        "memmap",
+        "memmap2",
+        "std"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "getrandom",
+      "version": "0.4.3",
+      "features": [],
+      "build_script": true,
+      "proc_macro": false
+    },
+    {
+      "name": "gif",
+      "version": "0.14.2",
+      "features": [
+        "color_quant",
+        "default",
+        "raii_no_panic",
+        "std"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "gl_generator",
+      "version": "0.14.0",
+      "features": [],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "glow",
+      "version": "0.17.0",
+      "features": [],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "glutin",
+      "version": "0.32.3",
+      "features": [
+        "egl",
+        "glutin_egl_sys",
+        "glutin_wgl_sys",
+        "libloading",
+        "wgl",
+        "windows-sys"
+      ],
+      "build_script": true,
+      "proc_macro": false
+    },
+    {
+      "name": "glutin-winit",
+      "version": "0.5.0",
+      "features": [
+        "egl",
+        "wgl"
+      ],
+      "build_script": true,
+      "proc_macro": false
+    },
+    {
+      "name": "glutin_egl_sys",
+      "version": "0.7.1",
+      "features": [],
+      "build_script": true,
+      "proc_macro": false
+    },
+    {
+      "name": "glutin_wgl_sys",
+      "version": "0.6.1",
+      "features": [],
+      "build_script": true,
+      "proc_macro": false
+    },
+    {
+      "name": "guillotiere",
+      "version": "0.7.0",
+      "features": [],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "harfrust",
+      "version": "0.12.0",
+      "features": [
+        "default",
+        "std"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "harfrust",
+      "version": "0.15.0",
+      "features": [
+        "default",
+        "std"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "hashbrown",
+      "version": "0.17.2",
+      "features": [
+        "default-hasher"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "image",
+      "version": "0.25.10",
+      "features": [
+        "bmp",
+        "png"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "image-webp",
+      "version": "0.2.4",
+      "features": [],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "imagesize",
+      "version": "0.15.0",
+      "features": [
+        "aesprite",
+        "astc",
+        "atc",
+        "bmp",
+        "dds",
+        "default",
+        "eac",
+        "etc2",
+        "exr",
+        "farbfeld",
+        "gif",
+        "hdr",
+        "heif",
+        "ico",
+        "ilbm",
+        "jpeg",
+        "jxl",
+        "ktx2",
+        "mod",
+        "png",
+        "pnm",
+        "psd",
+        "pvrtc",
+        "qoi",
+        "tga",
+        "tiff",
+        "vtf",
+        "webp"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "indexmap",
+      "version": "2.14.2",
+      "features": [
+        "default",
+        "std"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "itertools",
+      "version": "0.15.0",
+      "features": [
+        "default",
+        "use_alloc",
+        "use_std"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "itoa",
+      "version": "1.0.19",
+      "features": [],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "khronos_api",
+      "version": "3.1.0",
+      "features": [],
+      "build_script": true,
+      "proc_macro": false
+    },
+    {
+      "name": "kurbo",
+      "version": "0.13.1",
+      "features": [
+        "default",
+        "std"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "libc",
+      "version": "0.2.191",
+      "features": [
+        "default",
+        "std"
+      ],
+      "build_script": true,
+      "proc_macro": false
+    },
+    {
+      "name": "libloading",
+      "version": "0.8.9",
+      "features": [],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "libssh2-sys",
+      "version": "0.3.4",
+      "features": [],
+      "build_script": true,
+      "proc_macro": false
+    },
+    {
+      "name": "libz-sys",
+      "version": "1.1.33",
+      "features": [
+        "libc"
+      ],
+      "build_script": true,
+      "proc_macro": false
+    },
+    {
+      "name": "linebender_resource_handle",
+      "version": "0.1.1",
+      "features": [
+        "std"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "litrs",
+      "version": "1.1.0",
+      "features": [],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "lock_api",
+      "version": "0.4.14",
+      "features": [
+        "atomic_usize",
+        "default"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "log",
+      "version": "0.4.35",
+      "features": [
+        "alloc",
+        "std"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "memchr",
+      "version": "2.8.3",
+      "features": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "memmap2",
+      "version": "0.9.12",
+      "features": [],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "mime",
+      "version": "0.3.18",
+      "features": [],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "mime_guess2",
+      "version": "2.3.1",
+      "features": [],
+      "build_script": true,
+      "proc_macro": false
+    },
+    {
+      "name": "miniz_oxide",
+      "version": "0.8.9",
+      "features": [
+        "default",
+        "simd",
+        "simd-adler32",
+        "with-alloc"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "miniz_oxide",
+      "version": "0.9.1",
+      "features": [
+        "default",
+        "simd",
+        "simd-adler32",
+        "with-alloc"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "moxcms",
+      "version": "0.8.1",
+      "features": [
+        "avx",
+        "avx_luts",
+        "avx_shaper_fixed_point_paths",
+        "avx_shaper_paths",
+        "default",
+        "lut",
+        "neon",
+        "neon_luts",
+        "neon_shaper_fixed_point_paths",
+        "neon_shaper_paths",
+        "sse",
+        "sse_luts",
+        "sse_shaper_fixed_point_paths",
+        "sse_shaper_paths"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "nohash-hasher",
+      "version": "0.2.0",
+      "features": [
+        "default",
+        "std"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "notify",
+      "version": "6.1.1",
+      "features": [
+        "crossbeam-channel",
+        "default",
+        "fsevent-sys",
+        "macos_fsevent"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "num-traits",
+      "version": "0.2.19",
+      "features": [
+        "default",
+        "std"
+      ],
+      "build_script": true,
+      "proc_macro": false
+    },
+    {
+      "name": "once_cell",
+      "version": "1.21.4",
+      "features": [
+        "alloc",
+        "default",
+        "portable-atomic",
+        "race",
+        "std"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "parking_lot",
+      "version": "0.12.5",
+      "features": [
+        "default"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "parking_lot_core",
+      "version": "0.9.12",
+      "features": [],
+      "build_script": true,
+      "proc_macro": false
+    },
+    {
+      "name": "peniko",
+      "version": "0.6.1",
+      "features": [
+        "bytemuck",
+        "std"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "phf",
+      "version": "0.11.3",
+      "features": [
+        "default",
+        "std",
+        "unicase"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "phf_shared",
+      "version": "0.11.3",
+      "features": [
+        "default",
+        "std",
+        "unicase"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "pico-args",
+      "version": "0.5.0",
+      "features": [
+        "default",
+        "eq-separator"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "pin-project-lite",
+      "version": "0.2.18",
+      "features": [],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "pkg-config",
+      "version": "0.3.34",
+      "features": [],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "png",
+      "version": "0.18.1",
+      "features": [],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "polycool",
+      "version": "0.4.0",
+      "features": [
+        "std"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "portable-atomic",
+      "version": "1.15.0",
+      "features": [],
+      "build_script": true,
+      "proc_macro": false
+    },
+    {
+      "name": "proc-macro2",
+      "version": "1.0.107",
+      "features": [
+        "default",
+        "proc-macro"
+      ],
+      "build_script": true,
+      "proc_macro": false
+    },
+    {
+      "name": "profiling",
+      "version": "1.0.18",
+      "features": [],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "pxfm",
+      "version": "0.1.30",
+      "features": [],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "quick-error",
+      "version": "2.0.1",
+      "features": [],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "quote",
+      "version": "1.0.47",
+      "features": [
+        "default",
+        "proc-macro"
+      ],
+      "build_script": true,
+      "proc_macro": false
+    },
+    {
+      "name": "raw-window-handle",
+      "version": "0.6.2",
+      "features": [
+        "alloc",
+        "std"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "read-fonts",
+      "version": "0.41.0",
+      "features": [
+        "experimental_font_api",
+        "std"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "read-fonts",
+      "version": "0.46.0",
+      "features": [
+        "std"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "regex",
+      "version": "1.13.2",
+      "features": [
+        "std",
+        "unicode",
+        "unicode-age",
+        "unicode-bool",
+        "unicode-case",
+        "unicode-gencat",
+        "unicode-perl",
+        "unicode-script",
+        "unicode-segment"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "regex-automata",
+      "version": "0.4.19",
+      "features": [
+        "alloc",
+        "meta",
+        "nfa-pikevm",
+        "nfa-thompson",
+        "std",
+        "syntax",
+        "unicode",
+        "unicode-age",
+        "unicode-bool",
+        "unicode-case",
+        "unicode-gencat",
+        "unicode-perl",
+        "unicode-script",
+        "unicode-segment",
+        "unicode-word-boundary"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "regex-syntax",
+      "version": "0.8.12",
+      "features": [
+        "std",
+        "unicode",
+        "unicode-age",
+        "unicode-bool",
+        "unicode-case",
+        "unicode-gencat",
+        "unicode-perl",
+        "unicode-script",
+        "unicode-segment"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "resvg",
+      "version": "0.50.0",
+      "features": [
+        "default",
+        "gif",
+        "image-webp",
+        "memmap-fonts",
+        "raster-images",
+        "svgz",
+        "system-fonts",
+        "text"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "rgb",
+      "version": "0.8.53",
+      "features": [
+        "argb",
+        "as-bytes",
+        "bytemuck",
+        "default",
+        "grb"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "rhai",
+      "version": "1.27.0",
+      "features": [
+        "default",
+        "std"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "rhai_codegen",
+      "version": "3.3.0",
+      "features": [
+        "default"
+      ],
+      "build_script": false,
+      "proc_macro": true
+    },
+    {
+      "name": "roxmltree",
+      "version": "0.21.2",
+      "features": [
+        "default",
+        "positions",
+        "std"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "same-file",
+      "version": "1.0.6",
+      "features": [],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "scopeguard",
+      "version": "1.2.0",
+      "features": [],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "self_cell",
+      "version": "1.3.0",
+      "features": [],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "semver",
+      "version": "1.0.28",
+      "features": [
+        "default",
+        "std"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "serde",
+      "version": "1.0.229",
+      "features": [
+        "default",
+        "derive",
+        "serde_derive",
+        "std"
+      ],
+      "build_script": true,
+      "proc_macro": false
+    },
+    {
+      "name": "serde_core",
+      "version": "1.0.229",
+      "features": [
+        "result",
+        "std"
+      ],
+      "build_script": true,
+      "proc_macro": false
+    },
+    {
+      "name": "serde_derive",
+      "version": "1.0.229",
+      "features": [
+        "default"
+      ],
+      "build_script": false,
+      "proc_macro": true
+    },
+    {
+      "name": "serde_json",
+      "version": "1.0.154",
+      "features": [
+        "default",
+        "std"
+      ],
+      "build_script": true,
+      "proc_macro": false
+    },
+    {
+      "name": "shlex",
+      "version": "2.0.1",
+      "features": [
+        "default",
+        "std"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "simd-adler32",
+      "version": "0.3.10",
+      "features": [
+        "const-generics",
+        "default",
+        "std"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "simplecss",
+      "version": "0.2.2",
+      "features": [
+        "default",
+        "std"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "siphasher",
+      "version": "1.0.4",
+      "features": [
+        "default",
+        "std"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "skrifa",
+      "version": "0.44.0",
+      "features": [
+        "autohint_shaping",
+        "std"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "skrifa",
+      "version": "0.49.0",
+      "features": [
+        "std"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "slotmap",
+      "version": "1.1.1",
+      "features": [],
+      "build_script": true,
+      "proc_macro": false
+    },
+    {
+      "name": "smallvec",
+      "version": "1.16.6",
+      "features": [
+        "const_generics",
+        "const_new",
+        "union"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "smartstring",
+      "version": "1.0.1",
+      "features": [
+        "std"
+      ],
+      "build_script": true,
+      "proc_macro": false
+    },
+    {
+      "name": "smol_str",
+      "version": "0.2.2",
+      "features": [
+        "default",
+        "std"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "ssh2",
+      "version": "0.9.7",
+      "features": [],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "stable_deref_trait",
+      "version": "1.2.1",
+      "features": [
+        "alloc"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "static_assertions",
+      "version": "1.1.0",
+      "features": [],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "strict-num",
+      "version": "0.1.1",
+      "features": [
+        "approx-eq",
+        "default",
+        "float-cmp"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "svgtypes",
+      "version": "0.16.2",
+      "features": [
+        "default",
+        "std"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "syn",
+      "version": "2.0.119",
+      "features": [
+        "clone-impls",
+        "default",
+        "derive",
+        "extra-traits",
+        "full",
+        "parsing",
+        "printing",
+        "proc-macro"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "syn",
+      "version": "3.0.10",
+      "features": [
+        "clone-impls",
+        "default",
+        "derive",
+        "extra-traits",
+        "fold",
+        "parsing",
+        "printing",
+        "proc-macro",
+        "visit"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "synstructure",
+      "version": "0.14.0",
+      "features": [
+        "default",
+        "proc-macro"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "teka",
+      "version": "0.48.0",
+      "features": [],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "thin-vec",
+      "version": "0.2.21",
+      "features": [],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "thiserror",
+      "version": "2.0.21",
+      "features": [],
+      "build_script": true,
+      "proc_macro": false
+    },
+    {
+      "name": "thiserror-impl",
+      "version": "2.0.21",
+      "features": [],
+      "build_script": false,
+      "proc_macro": true
+    },
+    {
+      "name": "tiny-keccak",
+      "version": "2.0.2",
+      "features": [
+        "default",
+        "shake"
+      ],
+      "build_script": true,
+      "proc_macro": false
+    },
+    {
+      "name": "tiny-skia",
+      "version": "0.12.0",
+      "features": [
+        "default",
+        "png-format",
+        "simd",
+        "std"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "tiny-skia-path",
+      "version": "0.12.0",
+      "features": [
+        "default",
+        "std"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "tinyvec",
+      "version": "1.13.3",
+      "features": [
+        "alloc",
+        "default"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "tracing",
+      "version": "0.1.44",
+      "features": [],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "tracing-core",
+      "version": "0.1.36",
+      "features": [],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "unicase",
+      "version": "2.10.0",
+      "features": [],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "unicode-bidi",
+      "version": "0.3.18",
+      "features": [
+        "default",
+        "hardcoded-data",
+        "std"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "unicode-general-category",
+      "version": "1.1.0",
+      "features": [],
+      "build_script": true,
+      "proc_macro": false
+    },
+    {
+      "name": "unicode-ident",
+      "version": "1.0.27",
+      "features": [],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "unicode-properties",
+      "version": "0.1.5",
+      "features": [
+        "emoji"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "unicode-script",
+      "version": "0.5.9",
+      "features": [],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "unicode-segmentation",
+      "version": "1.13.3",
+      "features": [],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "unicode-vo",
+      "version": "0.1.0",
+      "features": [],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "usvg",
+      "version": "0.50.0",
+      "features": [
+        "base64",
+        "flate2",
+        "fontdb",
+        "harfrust",
+        "memmap-fonts",
+        "skrifa",
+        "svgz",
+        "system-fonts",
+        "text",
+        "unicode-bidi",
+        "unicode-script",
+        "unicode-vo",
+        "writer",
+        "xmlwriter"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "uuid",
+      "version": "1.29.3",
+      "features": [],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "vcpkg",
+      "version": "0.2.15",
+      "features": [],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "vello_common",
+      "version": "0.2.0",
+      "features": [
+        "std"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "vello_cpu",
+      "version": "0.2.0",
+      "features": [
+        "f32_pipeline",
+        "std",
+        "u8_pipeline"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "version_check",
+      "version": "0.9.5",
+      "features": [],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "walkdir",
+      "version": "2.5.1",
+      "features": [],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "web-time",
+      "version": "1.1.0",
+      "features": [],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "weezl",
+      "version": "0.1.12",
+      "features": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "winapi-util",
+      "version": "0.1.11",
+      "features": [],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "windows",
+      "version": "0.101.0",
+      "features": [
+        "Win32",
+        "Win32_Foundation",
+        "Win32_Graphics",
+        "Win32_Graphics_Gdi",
+        "Win32_Graphics_Imaging",
+        "Win32_Storage",
+        "Win32_Storage_EnhancedStorage",
+        "Win32_System",
+        "Win32_System_Com",
+        "Win32_System_Com_StructuredStorage",
+        "Win32_System_Ole",
+        "Win32_System_SystemServices",
+        "Win32_System_Variant",
+        "Win32_UI",
+        "Win32_UI_Controls",
+        "Win32_UI_Shell",
+        "Win32_UI_Shell_Common",
+        "Win32_UI_Shell_PropertiesSystem",
+        "Win32_UI_WindowsAndMessaging",
+        "Win32_Web",
+        "Win32_Web_InternetExplorer",
+        "default",
+        "std"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "windows",
+      "version": "0.62.2",
+      "features": [
+        "Win32",
+        "Win32_Foundation",
+        "Win32_Globalization",
+        "Win32_Graphics",
+        "Win32_Graphics_Gdi",
+        "Win32_System",
+        "Win32_System_Com",
+        "Win32_System_LibraryLoader",
+        "Win32_System_Ole",
+        "Win32_System_Variant",
+        "Win32_UI",
+        "Win32_UI_Accessibility",
+        "Win32_UI_Input",
+        "Win32_UI_Input_KeyboardAndMouse",
+        "Win32_UI_WindowsAndMessaging",
+        "default",
+        "std"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "windows-collections",
+      "version": "0.101.0",
+      "features": [
+        "std"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "windows-collections",
+      "version": "0.3.2",
+      "features": [
+        "std"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "windows-core",
+      "version": "0.101.0",
+      "features": [
+        "default",
+        "proc-macros",
+        "std"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "windows-core",
+      "version": "0.62.2",
+      "features": [
+        "default",
+        "std"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "windows-future",
+      "version": "0.101.0",
+      "features": [
+        "std"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "windows-future",
+      "version": "0.3.2",
+      "features": [
+        "std"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "windows-implement",
+      "version": "0.101.0",
+      "features": [],
+      "build_script": false,
+      "proc_macro": true
+    },
+    {
+      "name": "windows-implement",
+      "version": "0.60.2",
+      "features": [],
+      "build_script": false,
+      "proc_macro": true
+    },
+    {
+      "name": "windows-interface",
+      "version": "0.101.0",
+      "features": [],
+      "build_script": false,
+      "proc_macro": true
+    },
+    {
+      "name": "windows-interface",
+      "version": "0.59.3",
+      "features": [],
+      "build_script": false,
+      "proc_macro": true
+    },
+    {
+      "name": "windows-link",
+      "version": "0.101.0",
+      "features": [],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "windows-link",
+      "version": "0.2.1",
+      "features": [],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "windows-numerics",
+      "version": "0.101.0",
+      "features": [
+        "std"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "windows-numerics",
+      "version": "0.3.1",
+      "features": [
+        "std"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "windows-reference",
+      "version": "0.101.0",
+      "features": [
+        "std"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "windows-result",
+      "version": "0.101.0",
+      "features": [
+        "std"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "windows-result",
+      "version": "0.4.1",
+      "features": [
+        "std"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "windows-strings",
+      "version": "0.101.0",
+      "features": [
+        "std"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "windows-strings",
+      "version": "0.5.1",
+      "features": [
+        "std"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "windows-sys",
+      "version": "0.48.0",
+      "features": [
+        "Win32",
+        "Win32_Foundation",
+        "Win32_Security",
+        "Win32_Storage",
+        "Win32_Storage_FileSystem",
+        "Win32_System",
+        "Win32_System_IO",
+        "Win32_System_Threading",
+        "Win32_System_WindowsProgramming",
+        "default"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "windows-sys",
+      "version": "0.52.0",
+      "features": [
+        "Win32",
+        "Win32_Devices",
+        "Win32_Devices_HumanInterfaceDevice",
+        "Win32_Foundation",
+        "Win32_Globalization",
+        "Win32_Graphics",
+        "Win32_Graphics_Dwm",
+        "Win32_Graphics_Gdi",
+        "Win32_Graphics_OpenGL",
+        "Win32_Media",
+        "Win32_Security",
+        "Win32_System",
+        "Win32_System_Com",
+        "Win32_System_Com_StructuredStorage",
+        "Win32_System_LibraryLoader",
+        "Win32_System_Ole",
+        "Win32_System_SystemInformation",
+        "Win32_System_SystemServices",
+        "Win32_System_Threading",
+        "Win32_System_WindowsProgramming",
+        "Win32_UI",
+        "Win32_UI_Accessibility",
+        "Win32_UI_Controls",
+        "Win32_UI_HiDpi",
+        "Win32_UI_Input",
+        "Win32_UI_Input_Ime",
+        "Win32_UI_Input_KeyboardAndMouse",
+        "Win32_UI_Input_Pointer",
+        "Win32_UI_Input_Touch",
+        "Win32_UI_Shell",
+        "Win32_UI_TextServices",
+        "Win32_UI_WindowsAndMessaging",
+        "default"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "windows-sys",
+      "version": "0.59.0",
+      "features": [
+        "Win32",
+        "Win32_Foundation",
+        "Win32_Globalization",
+        "Win32_Graphics",
+        "Win32_Graphics_Dwm",
+        "Win32_Graphics_Gdi",
+        "Win32_NetworkManagement",
+        "Win32_NetworkManagement_NetManagement",
+        "Win32_NetworkManagement_WNet",
+        "Win32_Networking",
+        "Win32_Networking_WinInet",
+        "Win32_Security",
+        "Win32_Security_Authorization",
+        "Win32_Security_Credentials",
+        "Win32_Security_Cryptography",
+        "Win32_Storage",
+        "Win32_Storage_FileSystem",
+        "Win32_System",
+        "Win32_System_Com",
+        "Win32_System_Com_StructuredStorage",
+        "Win32_System_DataExchange",
+        "Win32_System_Diagnostics",
+        "Win32_System_Diagnostics_Debug",
+        "Win32_System_Environment",
+        "Win32_System_IO",
+        "Win32_System_Kernel",
+        "Win32_System_LibraryLoader",
+        "Win32_System_Memory",
+        "Win32_System_Pipes",
+        "Win32_System_Registry",
+        "Win32_System_Threading",
+        "Win32_System_Time",
+        "Win32_System_Variant",
+        "Win32_UI",
+        "Win32_UI_Controls",
+        "Win32_UI_Controls_Dialogs",
+        "Win32_UI_Input",
+        "Win32_UI_Input_KeyboardAndMouse",
+        "Win32_UI_Shell",
+        "Win32_UI_Shell_Common",
+        "Win32_UI_Shell_PropertiesSystem",
+        "Win32_UI_WindowsAndMessaging",
+        "default"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "windows-sys",
+      "version": "0.61.2",
+      "features": [
+        "Win32",
+        "Win32_Foundation",
+        "Win32_Graphics",
+        "Win32_Graphics_Dwm",
+        "Win32_Graphics_Gdi",
+        "Win32_Storage",
+        "Win32_Storage_FileSystem",
+        "Win32_System",
+        "Win32_System_Com",
+        "Win32_System_Console",
+        "Win32_System_DataExchange",
+        "Win32_System_Memory",
+        "Win32_System_Ole",
+        "Win32_System_SystemInformation",
+        "Win32_UI",
+        "Win32_UI_Input",
+        "Win32_UI_Input_KeyboardAndMouse",
+        "Win32_UI_Shell",
+        "Win32_UI_WindowsAndMessaging",
+        "default"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "windows-targets",
+      "version": "0.48.5",
+      "features": [],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "windows-targets",
+      "version": "0.52.6",
+      "features": [],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "windows-threading",
+      "version": "0.101.0",
+      "features": [],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "windows-threading",
+      "version": "0.2.1",
+      "features": [],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "windows-time",
+      "version": "0.101.0",
+      "features": [
+        "std"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "windows_x86_64_msvc",
+      "version": "0.48.5",
+      "features": [],
+      "build_script": true,
+      "proc_macro": false
+    },
+    {
+      "name": "windows_x86_64_msvc",
+      "version": "0.52.6",
+      "features": [],
+      "build_script": true,
+      "proc_macro": false
+    },
+    {
+      "name": "winit",
+      "version": "0.30.13",
+      "features": [
+        "ahash",
+        "bytemuck",
+        "memmap2",
+        "percent-encoding",
+        "rwh_06",
+        "sctk",
+        "wayland",
+        "wayland-backend",
+        "wayland-client",
+        "wayland-protocols",
+        "wayland-protocols-plasma",
+        "x11",
+        "x11-dl",
+        "x11rb"
+      ],
+      "build_script": true,
+      "proc_macro": false
+    },
+    {
+      "name": "xml-rs",
+      "version": "0.8.29",
+      "features": [],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "xmlwriter",
+      "version": "0.1.0",
+      "features": [],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "yoke",
+      "version": "0.8.4",
+      "features": [
+        "alloc",
+        "default",
+        "derive",
+        "zerofrom"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "yoke-derive",
+      "version": "0.8.4",
+      "features": [],
+      "build_script": false,
+      "proc_macro": true
+    },
+    {
+      "name": "zerocopy",
+      "version": "0.8.66",
+      "features": [
+        "simd"
+      ],
+      "build_script": true,
+      "proc_macro": false
+    },
+    {
+      "name": "zerofrom",
+      "version": "0.1.8",
+      "features": [
+        "alloc",
+        "derive"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "zerofrom-derive",
+      "version": "0.1.8",
+      "features": [],
+      "build_script": false,
+      "proc_macro": true
+    },
+    {
+      "name": "zip",
+      "version": "2.6.1",
+      "features": [
+        "_deflate-any",
+        "deflate",
+        "deflate-flate2",
+        "deflate-zopfli",
+        "flate2",
+        "zopfli"
+      ],
+      "build_script": true,
+      "proc_macro": false
+    },
+    {
+      "name": "zmij",
+      "version": "1.0.23",
+      "features": [],
+      "build_script": true,
+      "proc_macro": false
+    },
+    {
+      "name": "zopfli",
+      "version": "0.8.4",
+      "features": [
+        "default",
+        "gzip",
+        "std",
+        "zlib"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "zune-core",
+      "version": "0.5.4",
+      "features": [
+        "std"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    },
+    {
+      "name": "zune-jpeg",
+      "version": "0.5.15",
+      "features": [
+        "default",
+        "neon",
+        "std",
+        "x86"
+      ],
+      "build_script": false,
+      "proc_macro": false
+    }
+  ]
+}
