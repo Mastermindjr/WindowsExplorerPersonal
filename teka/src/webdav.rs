@@ -93,6 +93,7 @@ impl Resp {
 }
 
 pub fn connect(site: &Site) -> Result<Conn, String> {
+    crate::profile::require_network()?;
     let pass = if site.user.is_empty() {
         None
     } else {

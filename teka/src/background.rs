@@ -670,7 +670,7 @@ pub struct Welcome {
 impl Default for Welcome {
     fn default() -> Self {
         // заміну Провідника користувач вмикає сам — вона змінює поведінку всієї системи
-        Welcome { explorer: false, autostart: true, desktop_dbl: true, image_viewer: true }
+        Welcome { explorer: false, autostart: false, desktop_dbl: false, image_viewer: true }
     }
 }
 

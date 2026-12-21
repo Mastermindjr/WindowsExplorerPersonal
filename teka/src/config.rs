@@ -189,9 +189,6 @@ pub struct NavPrefs {
     pub index_on: bool,
     pub index_roots: Vec<String>,
     pub index_refresh: bool,
-    /// Перевіряти під час запуску, чи є на GitHub новіша версія; версія, про яку не нагадувати.
-    pub update_check: bool,
-    pub update_skip: String,
     /// Тека без збереженого формату бере формат попередньої теки вкладки (як досі), інакше — типовий (0.46.7).
     pub fmt_carry: bool,
     /// Автоматична резервна копія налаштувань (раз на день під час запуску й перед оновленням);
@@ -270,6 +267,7 @@ pub struct NavPrefs {
     pub visits: std::collections::HashMap<String, u32>,
     /// Хмарні сховища (0.37): ідентифікатори клієнта OAuth (секрет — лише Google).
     pub cloud_gdrive: String,
+    #[serde(skip)]
     pub cloud_gdrive_secret: String,
     pub cloud_onedrive: String,
     pub cloud_dropbox: String,
@@ -277,7 +275,7 @@ pub struct NavPrefs {
 
 impl Default for NavPrefs {
     fn default() -> Self {
-        NavPrefs { home: 0, home_path: String::new(), startup: 0, new_tab: 0, archives_as_folders: true, archive_app: String::new(), confirm_recycle: true, confirm_ops: 0, animations: true, anim_ms: 180, view_docs: true, doc_windows: Vec::new(), ext_teka: String::new(), ext_windows: String::new(), vertical: false, info_tips: true, hover_size: true, checkboxes: false, label_style: 0, ui_scale: 1.0, lang: String::new(), slow_rename: true, tree_follow: true, tree_collapse_pc: true, tree_icon_expand: false, tree_net_servers: false, tree_layout: Vec::new(), list_icon_click: false, pc_expand: false, bar_percent: false, menu_full: false, label_ads: true, copy_conflict: 0, copy_clear_ro: false, copy_unbuffered: true, copy_threads: 0, copy_progress: 0, sizes_local: false, list_font: 100, list_mono: false, label_defs: Vec::new(), viewer_bg: 0, viewer_top: false, viewer_info: false, power_select: false, drive_buttons: false, aliases: Vec::new(), hide_patterns: String::new(), background: false, autostart: false, desktop_dbl: false, explorer_except_on: false, explorer_except: Vec::new(), file_types: Vec::new(), tabs_top: false, tab_stacks: false, tab_close_btn: false, tab_plus_near: false, custom_cols: Vec::new(), user_bars: Vec::new(), restore_windows: true, menu_hidden: Vec::new(), menu_order: Default::default(), menu_place: Default::default(), events_on: false, ev_start: String::new(), ev_enter: String::new(), ev_select: String::new(), ev_op: String::new(), ev_tab: String::new(), ev_new: String::new(), ctx_hidden: Vec::new(), ctx_order: Default::default(), ext_decoders: Vec::new(), visits: Default::default(), cloud_gdrive: String::new(), cloud_gdrive_secret: String::new(), cloud_onedrive: String::new(), cloud_dropbox: String::new(), index_on: false, index_roots: Vec::new(), index_refresh: true, update_check: true, backup_auto: true, backup_keep: 10, backup_dir: String::new(), update_skip: String::new(), fmt_carry: true }
+        NavPrefs { home: 0, home_path: String::new(), startup: 0, new_tab: 0, archives_as_folders: true, archive_app: String::new(), confirm_recycle: true, confirm_ops: 0, animations: true, anim_ms: 180, view_docs: true, doc_windows: Vec::new(), ext_teka: String::new(), ext_windows: String::new(), vertical: false, info_tips: true, hover_size: true, checkboxes: false, label_style: 0, ui_scale: 1.0, lang: String::new(), slow_rename: true, tree_follow: true, tree_collapse_pc: true, tree_icon_expand: false, tree_net_servers: false, tree_layout: Vec::new(), list_icon_click: false, pc_expand: false, bar_percent: false, menu_full: false, label_ads: true, copy_conflict: 0, copy_clear_ro: false, copy_unbuffered: true, copy_threads: 0, copy_progress: 0, sizes_local: false, list_font: 100, list_mono: false, label_defs: Vec::new(), viewer_bg: 0, viewer_top: false, viewer_info: false, power_select: false, drive_buttons: false, aliases: Vec::new(), hide_patterns: String::new(), background: false, autostart: false, desktop_dbl: false, explorer_except_on: false, explorer_except: Vec::new(), file_types: Vec::new(), tabs_top: false, tab_stacks: false, tab_close_btn: false, tab_plus_near: false, custom_cols: Vec::new(), user_bars: Vec::new(), restore_windows: true, menu_hidden: Vec::new(), menu_order: Default::default(), menu_place: Default::default(), events_on: false, ev_start: String::new(), ev_enter: String::new(), ev_select: String::new(), ev_op: String::new(), ev_tab: String::new(), ev_new: String::new(), ctx_hidden: Vec::new(), ctx_order: Default::default(), ext_decoders: Vec::new(), visits: Default::default(), cloud_gdrive: String::new(), cloud_gdrive_secret: String::new(), cloud_onedrive: String::new(), cloud_dropbox: String::new(), index_on: false, index_roots: Vec::new(), index_refresh: true, backup_auto: true, backup_keep: 10, backup_dir: String::new(), fmt_carry: true }
     }
 }
 
@@ -369,7 +367,7 @@ impl Default for Config {
             sync_tasks: Vec::new(),
             rename_presets: Vec::new(),
             rename_last: None,
-            welcomed: false,
+            welcomed: true,
             tab_groups: Vec::new(),
             extra_windows: Vec::new(),
         }
@@ -406,9 +404,10 @@ pub fn path() -> PathBuf {
 
 impl Config {
     pub fn load() -> Self {
+        if crate::profile::private() { return Self::default(); }
         let Ok(s) = std::fs::read_to_string(path()) else { return Self::default() };
         match serde_json::from_str(&s) {
-            Ok(c) => c,
+            Ok(c) => crate::profile::sanitize(c),
             Err(_) => {
                 // пошкоджений файл не губити: під час виходу на його місце запишуться типові налаштування
                 let secs = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs());
@@ -418,6 +417,7 @@ impl Config {
         }
     }
     pub fn save(&self) {
+        if crate::profile::private() { return; }
         if let Ok(s) = serde_json::to_string_pretty(self) {
             write_now(s);
         }
@@ -425,6 +425,7 @@ impl Config {
     /// Підготувати до запису (0.42): пише `flush_due` не частіше ніж раз на секунду, а `flush` —
     /// одразу (завершення сеансу Windows). Так вкладки переживають перезавантаження без запису на кожен клік.
     pub fn save_later(&self) {
+        if crate::profile::private() { return; }
         if let Ok(s) = serde_json::to_string_pretty(self) {
             *PENDING.lock().unwrap() = Some(s);
         }
@@ -437,7 +438,9 @@ static LAST_WRITE: std::sync::Mutex<Option<std::time::Instant>> = std::sync::Mut
 fn write_now(s: String) {
     // свіжіший стан замінює відкладений
     PENDING.lock().unwrap().take();
-    let _ = std::fs::write(path(), s);
+    if let Err(err) = crate::safe_write::save(&path(), s.as_bytes()) {
+        crate::crashlog::note(&format!("No se pudo guardar la configuración: {err}"));
+    }
     *LAST_WRITE.lock().unwrap() = Some(std::time::Instant::now());
 }
 

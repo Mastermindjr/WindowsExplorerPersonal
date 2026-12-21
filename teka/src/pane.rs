@@ -123,6 +123,7 @@ impl Loc {
     }
 
     pub fn from_config(s: &str) -> Loc {
+    if !crate::profile::allows(Path::new(s)) || (crate::profile::local() && s.starts_with("network:")) { return Loc::ThisPc; }
         if let Some(n) = s.strip_prefix("collection:") {
             return Loc::Collection(n.to_string());
         }

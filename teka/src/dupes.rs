@@ -76,12 +76,13 @@ fn parse_cache(text: &str) -> HashMap<CacheKey, Vec<u8>> {
 
 fn with_cache<R>(f: impl FnOnce(&mut HashMap<CacheKey, Vec<u8>>, &mut bool) -> R) -> R {
     let mut g = CACHE.lock().unwrap();
-    let c = g.get_or_insert_with(|| (std::fs::read_to_string(cache_path()).map(|t| parse_cache(&t)).unwrap_or_default(), false));
+    let c = g.get_or_insert_with(|| if crate::profile::private() { (HashMap::new(), false) } else { (std::fs::read_to_string(cache_path()).map(|t| parse_cache(&t)).unwrap_or_default(), false) });
     f(&mut c.0, &mut c.1)
 }
 
 /// Записати кеш на диск, якщо він змінився (наприкінці пошуку). Файлів, яких уже немає, не пишемо.
 fn save_cache() {
+    if crate::profile::private() { return; }
     let text = with_cache(|m, dirty| {
         if !*dirty {
             return None;

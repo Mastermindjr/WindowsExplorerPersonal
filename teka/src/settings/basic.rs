@@ -79,8 +79,6 @@ impl SettingsWin {
             radio(ui, &mut n.startup, 2, crate::i18n::t("Як кнопка «Додому»"));
         });
         check(ui, &mut n.restore_windows, crate::i18n::t("Відкривати й другі вікна (Ctrl+N), що були відкриті під час виходу"));
-        check(ui, &mut n.update_check, crate::i18n::t("Перевіряти, чи є нова версія «Теки»"))
-            .on_hover_text(crate::i18n::t("Під час запуску «Тека» питає GitHub про останній реліз. Якщо є новіший — показує, що змінилося, і пропонує оновити.\nВручну: «Довідка → Перевірити оновлення»."));
         head(ui, crate::i18n::t("Нова вкладка (Ctrl+T, «+»)"));
         ui.horizontal(|ui| {
             radio(ui, &mut n.new_tab, 0, crate::i18n::t("Копія поточної теки"));
@@ -92,6 +90,7 @@ impl SettingsWin {
     /// Сторінка «Скидання й резервна копія»: швидка копія й автоматичні копії; решта — у вікні
     /// «Резервні копії налаштувань» (`backupwin.rs`).
     pub(super) fn backup_page(&mut self, ui: &mut egui::Ui) -> Option<SettingsOut> {
+        if crate::profile::private() { ui.label("Sesión privada · Los ajustes solo duran esta sesión."); return None; }
         let mut out = None;
         head(ui, crate::i18n::t("Резервна копія"));
         note(ui, crate::i18n::t("Копія містить усі налаштування, вкладки, формати тек, мітки, колекції, фільтри й завдання."));

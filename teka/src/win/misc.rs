@@ -217,39 +217,6 @@ pub fn junction(target: &Path, link: &Path) -> Result<(), String> {
     }
 }
 
-/// Прочитати пароль з Диспетчера облікових даних Windows (загальний запис).
-pub fn cred_read(target: &str) -> Option<String> {
-    use windows_sys::Win32::Security::Credentials::{CredFree, CredReadW, CREDENTIALW, CRED_TYPE_GENERIC};
-    unsafe {
-        let mut c: *mut CREDENTIALW = null_mut();
-        if CredReadW(wide(target).as_ptr(), CRED_TYPE_GENERIC, 0, &mut c) == 0 || c.is_null() {
-            return None;
-        }
-        let n = (*c).CredentialBlobSize as usize / 2;
-        let s = String::from_utf16_lossy(std::slice::from_raw_parts((*c).CredentialBlob as *const u16, n));
-        CredFree(c as *const c_void);
-        Some(s)
-    }
-}
-
-/// Зберегти пароль у Диспетчері облікових даних Windows (для поточного користувача).
-pub fn cred_write(target: &str, secret: &str) -> bool {
-    use windows_sys::Win32::Security::Credentials::{CredWriteW, CREDENTIALW, CRED_PERSIST_LOCAL_MACHINE, CRED_TYPE_GENERIC};
-    unsafe {
-        let mut t = wide(target);
-        let mut user = wide("Teka");
-        let blob: Vec<u16> = secret.encode_utf16().collect();
-        let mut c: CREDENTIALW = zeroed();
-        c.Type = CRED_TYPE_GENERIC;
-        c.TargetName = t.as_mut_ptr();
-        c.UserName = user.as_mut_ptr();
-        c.CredentialBlobSize = (blob.len() * 2) as u32;
-        c.CredentialBlob = blob.as_ptr() as *mut u8;
-        c.Persist = CRED_PERSIST_LOCAL_MACHINE;
-        CredWriteW(&c, 0) != 0
-    }
-}
-
 /// Темні або світлі меню Windows (контекстне меню, підменю) і заголовок вікна.
 /// Використовує неопубліковані, але стабільні з Windows 10 1903 функції uxtheme
 /// (ординали 135 SetPreferredAppMode і 136 FlushMenuThemes), як Провідник.

@@ -75,7 +75,7 @@ pub mod folders {
 pub fn known_folder(id: &GUID) -> Option<PathBuf> {
     unsafe {
         let mut p: *mut u16 = null_mut();
-        let hr = SHGetKnownFolderPath(id, 0, null_mut(), &mut p);
+        let hr = SHGetKnownFolderPath(id, if crate::profile::local() { 0x4000 } else { 0 }, null_mut(), &mut p);
         if hr < 0 || p.is_null() {
             return None;
         }
@@ -85,7 +85,7 @@ pub fn known_folder(id: &GUID) -> Option<PathBuf> {
         }
         let s = String::from_utf16_lossy(std::slice::from_raw_parts(p, n));
         CoTaskMemFree(p as *const c_void);
-        Some(PathBuf::from(s))
+        Some(PathBuf::from(s)).filter(|p| crate::profile::allows(p))
     }
 }
 
@@ -103,6 +103,7 @@ pub fn run_verb_owned(verb: &str, file: &str, params: &str, owner: *mut c_void) 
 /// Відкрити адресу в браузері за замовчуванням. `egui`'s `open_url` у «Теці» нічого не робить: eframe
 /// зібрано без відкривання посилань (0.46.7). У фоні — щоб вікно не чекало на запуск браузера.
 pub fn open_url(url: &str) {
+    if crate::profile::local() { return; }
     let url = url.to_string();
     std::thread::spawn(move || {
         com_init();

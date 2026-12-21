@@ -62,7 +62,9 @@ mod theme;
 mod thumbs;
 mod tools;
 mod tree;
-mod update;
+mod profile;
+mod safe_write;
+const REPO: &str = "Mastermindjr/WindowsExplorerPersonal";
 mod userbars;
 mod viewer;
 mod win;
@@ -72,6 +74,7 @@ use eframe::egui;
 fn main() -> eframe::Result<()> {
     // Службовий режим для build.ps1: Teka.exe --write-ico шлях.ico
     let args: Vec<String> = std::env::args().collect();
+    profile::init(&args);
     // окремий процес для читання архівів (libarc.rs)
     if args.len() > 2 && args[1] == "--arc" {
         std::process::exit(libarc::serve(&args[2..]));
@@ -91,9 +94,9 @@ fn main() -> eframe::Result<()> {
 
     // Встановлення в систему й видалення (install.rs): TekaSetup.exe / --install, --uninstall
     // кроки, що потребують прав адміністратора («Тека» в Program Files), — окремим запуском
-    if let Some(i) = args.iter().position(|a| a == "--install-files" || a == "--apply-update") {
+    if let Some(i) = args.iter().position(|a| a == "--install-files") {
         let (Some(a), Some(b)) = (args.get(i + 1), args.get(i + 2)) else { std::process::exit(2) };
-        let r = if args[i] == "--install-files" { install::copy_files(a.as_ref(), b.as_ref()) } else { update::apply_elevated(a.as_ref(), b.as_ref()) };
+        let r = install::copy_files(a.as_ref(), b.as_ref());
         std::process::exit(if r.is_ok() { 0 } else { 1 });
     }
     if args.iter().any(|a| a == "--uninstall") {
@@ -120,7 +123,8 @@ fn main() -> eframe::Result<()> {
 
     // Запуск з шляхом (заміна Провідника) або «--show» (Win+E): якщо «Тека» вже відкрита — передати їй і вийти.
     let mut startup: Vec<String> = args.iter().skip(1).filter(|a| !a.starts_with("--")).map(|a| system::shell_arg(a)).collect();
-    let background = args.iter().any(|a| a == "--background");
+    startup.retain(|p| profile::allows(std::path::Path::new(p)));
+    let background = !profile::private() && args.iter().any(|a| a == "--background");
     // архів, для якого «Теку» вибрано програмою: відкрити його вміст, а не виділити файл у теці
     if args.iter().any(|a| a == "--archive") {
         startup.iter_mut().for_each(|p| *p = format!("{}{p}", pane::ARCHIVE_MSG));
@@ -164,7 +168,7 @@ fn main() -> eframe::Result<()> {
     i18n::set(&cfg.nav.lang); // до створення вікна: його заголовок — теж мовою інтерфейсу
     let (w, h, max) = cfg.window.unwrap_or((1400.0, 860.0, false));
     let viewport = egui::ViewportBuilder::default()
-        .with_title(i18n::app_name())
+        .with_title(profile::title())
         .with_inner_size([w, h])
         .with_min_inner_size([720.0, 420.0])
         .with_maximized(max && !background)

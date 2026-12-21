@@ -14,12 +14,12 @@ use crate::win::wide;
 fn pipe_name() -> String {
     // «teka2» (0.44.8): новий протокол з відповіддю; канали старих версій, що лишилися від завислих
     // процесів, з цією назвою не перетинаються
-    pipe_name_v("teka2")
+    pipe_name_v(crate::profile::pipe())
 }
 
 /// Канал версій до 0.44.8 (лише для «--quit» установника, якщо працює стара «Тека»).
 fn legacy_pipe_name() -> String {
-    pipe_name_v("teka")
+    pipe_name_v("wep-legacy-disabled")
 }
 
 fn pipe_name_v(prefix: &str) -> String {

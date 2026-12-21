@@ -309,6 +309,7 @@ fn net_error(what: &str) -> String {
 }
 
 fn session() -> Result<*mut c_void, String> {
+    crate::profile::require_network()?;
     static S: OnceLock<usize> = OnceLock::new();
     let h = *S.get_or_init(|| unsafe {
         let s = InternetOpenW(wide("Teka").as_ptr(), INTERNET_OPEN_TYPE_PRECONFIG, std::ptr::null(), std::ptr::null(), 0);
@@ -629,6 +630,7 @@ pub fn login(base: &str) -> Result<(), String> {
 
 /// Вхід з власним «браузером» (тести відкривають адресу запитом WinINet).
 pub fn login_with(base: &str, open: impl FnOnce(String) + Send + 'static) -> Result<(), String> {
+    crate::profile::require_network()?;
     use std::net::TcpListener;
     let (site, _, _) = crate::ftp::parse(base).ok_or(crate::i18n::t("Невірна адреса сховища"))?;
     let k = kind(&site)?;

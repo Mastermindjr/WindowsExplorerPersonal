@@ -71,7 +71,9 @@ fn io(e: impl std::fmt::Display) -> String {
 
 fn open(zip: &Path) -> Result<zip::ZipArchive<std::fs::File>, String> {
     let f = std::fs::File::open(zip).map_err(|e| crate::model::io_err(&e))?;
-    zip::ZipArchive::new(f).map_err(|e| crate::tr!("Не вдалося прочитати архів: {e}", e))
+    let mut archive = zip::ZipArchive::new(f).map_err(|e| crate::tr!("Не вдалося прочитати архів: {e}", e))?;
+    archive.validate_header_consistency().map_err(io)?;
+    Ok(archive)
 }
 
 fn to_time(d: Option<zip::DateTime>) -> Option<SystemTime> {
@@ -448,7 +450,7 @@ pub fn create(files: &[PathBuf], out: &Path) -> Result<Option<Undo>, String> {
     if !is_zip(out) {
         return seven::create(files, out);
     }
-    let f = std::fs::File::create(out).map_err(|e| crate::model::io_err(&e))?;
+    let f = std::fs::File::create_new(out).map_err(|e| crate::model::io_err(&e))?;
     let mut w = zip::ZipWriter::new(f);
     let opts = zip::write::SimpleFileOptions::default()
         .compression_method(zip::CompressionMethod::Deflated)

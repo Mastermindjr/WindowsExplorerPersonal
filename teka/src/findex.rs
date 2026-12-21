@@ -473,7 +473,8 @@ pub fn fixed_drives() -> Vec<PathBuf> {
 
 /// Застосувати налаштування (запуск програми й «Застосувати»): файл індексу — поруч з exe.
 pub fn apply_prefs(on: bool, chosen: &[String], refresh: bool) {
-    configure(on, roots_of(chosen), refresh, Some(crate::config::path().with_file_name("teka-index.dat")));
+    let roots = if on { roots_of(chosen).into_iter().filter(|p| crate::profile::allows(p)).collect() } else { Vec::new() };
+    configure(on, roots, refresh, (!crate::profile::private()).then(|| crate::config::path().with_file_name("teka-index.dat")));
 }
 
 /// Увімкнути/вимкнути індекс. Вимкнений: пам'ять звільняється, файл індексу видаляється.

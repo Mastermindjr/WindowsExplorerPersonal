@@ -39,7 +39,7 @@ pub const GROUPS: &[Group] = &[
         top: &["custom", "toolbar_hidden", "toolbar_order", "keys", "toolbar_size"],
         nav: &["user_bars", "menu_hidden", "menu_order", "menu_place", "ctx_hidden", "ctx_order"],
     },
-    Group { key: "servers", name: "Сервери й хмарні сховища", top: &["ftp_sites"], nav: &["cloud_gdrive", "cloud_gdrive_secret", "cloud_onedrive", "cloud_dropbox"] },
+    Group { key: "servers", name: "Сервери й хмарні сховища", top: &["ftp_sites"], nav: &["cloud_gdrive", "cloud_onedrive", "cloud_dropbox"] },
     Group { key: REST, name: "Інші налаштування (тема, формати тек, поведінка)", top: &[], nav: &[] },
 ];
 

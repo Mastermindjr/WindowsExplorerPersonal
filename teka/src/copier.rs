@@ -255,6 +255,7 @@ struct Run {
 
 /// Файл для потоку пулу.
 struct Task {
+    replace: bool,
     src: PathBuf,
     dst: PathBuf,
     mv: bool,
@@ -286,11 +287,8 @@ impl Pool {
                             t.fail.store(true, Ordering::Relaxed);
                             continue;
                         }
-                        match copy_one(&p, &t.src, &t.dst) {
+                        match transfer(&p, &t.src, &t.dst, t.mv, t.replace) {
                             None => {
-                                if t.mv {
-                                    let _ = std::fs::remove_file(&t.src);
-                                }
                             }
                             Some(e) => {
                                 t.fail.store(true, Ordering::Relaxed);
@@ -310,7 +308,7 @@ impl Pool {
     fn finish(mut self) -> Vec<String> {
         drop(self.tx.take());
         for h in self.hs.drain(..) {
-            let _ = h.join();
+            if h.join().is_err() { self.errors.lock().unwrap().push("Error en el hilo de copia".into()); }
         }
         std::mem::take(&mut *self.errors.lock().unwrap())
     }
@@ -435,7 +433,17 @@ unsafe extern "system" fn progress_cb(
 }
 
 /// Скопіювати один файл (у будь-якому потоці). None — вдалося; Some("") — скасовано; інакше текст помилки.
-fn copy_one(p: &Arc<Progress>, src: &Path, dst: &Path) -> Option<String> {
+fn transfer(p: &Arc<Progress>, src: &Path, dst: &Path, mv: bool, replace: bool) -> Option<String> {
+    if let Some(err) = copy_one(p, src, dst, replace) { return Some(err); }
+    if mv {
+        if let Err(e) = std::fs::remove_file(src) {
+            return Some(format!("Archivo copiado, pero no se pudo borrar el origen «{}»: {}", src.display(), e));
+        }
+    }
+    None
+}
+
+fn copy_one(p: &Arc<Progress>, src: &Path, dst: &Path, replace: bool) -> Option<String> {
     use windows_sys::Win32::Storage::FileSystem::CopyFileExW;
     let name = src.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
     *p.current.lock().unwrap() = name.clone();
@@ -443,8 +451,25 @@ fn copy_one(p: &Arc<Progress>, src: &Path, dst: &Path) -> Option<String> {
     let size = std::fs::metadata(src).map(|m| m.len()).unwrap_or(0);
     let attempt = |flags: u32| -> (bool, std::io::Error, u64) {
         let cb = Cb { p: p.clone(), last: AtomicU64::new(0) };
-        let ok = unsafe { CopyFileExW(wide(src).as_ptr(), wide(dst).as_ptr(), Some(progress_cb), &cb as *const Cb as *const _, std::ptr::null_mut(), flags) } != 0;
-        (ok, std::io::Error::last_os_error(), cb.last.load(Ordering::Relaxed))
+        // Never open an existing destination for truncation. For an approved
+        // overwrite, stage the bytes beside it and preserve the original ACL.
+        let tmp = replace.then(|| crate::safe_write::temporary(dst));
+        let target = tmp.as_deref().unwrap_or(dst);
+        let ok = unsafe { CopyFileExW(wide(src).as_ptr(), wide(target).as_ptr(), Some(progress_cb), &cb as *const Cb as *const _, std::ptr::null_mut(), flags | 1) } != 0;
+        let err = std::io::Error::last_os_error();
+        let counted = cb.last.load(Ordering::Relaxed);
+        if ok && replace {
+            let commit = if p.cancel.load(Ordering::Relaxed) {
+                Err(std::io::Error::from(std::io::ErrorKind::Interrupted))
+            } else {
+                crate::safe_write::replace(target, dst)
+            };
+            if let Err(e) = commit {
+                let _ = std::fs::remove_file(target);
+                return (false, e, counted);
+            }
+        }
+        (ok, err, counted)
     };
     // великі файли — без кешу Windows (COPY_FILE_NO_BUFFERING): не витісняють з пам'яті все інше й ідуть рівніше
     let big = UNBUFFERED.load(Ordering::Relaxed) && size >= BIG;
@@ -509,16 +534,16 @@ fn copy_one(p: &Arc<Progress>, src: &Path, dst: &Path) -> Option<String> {
 }
 
 /// Файл: у пул (якщо є) або тут же. Під час переміщення джерело видаляється після вдалого копіювання.
-fn copy_file(run: &mut Run, src: &Path, dst: &Path, mv: bool) -> bool {
+fn copy_file(run: &mut Run, src: &Path, dst: &Path, mv: bool, replace: bool) -> bool {
     if let Some(tx) = run.pool.as_ref().and_then(|p| p.tx.as_ref()) {
-        let _ = tx.send(Task { src: src.to_path_buf(), dst: dst.to_path_buf(), mv, fail: run.top_fail.clone() });
+        if tx.send(Task { src: src.to_path_buf(), dst: dst.to_path_buf(), mv, replace, fail: run.top_fail.clone() }).is_err() {
+            run.errors.push(format!("No se pudo iniciar la copia de «{}»", src.display()));
+            return false;
+        }
         return true;
     }
-    match copy_one(&run.p, src, dst) {
+    match transfer(&run.p, src, dst, mv, replace) {
         None => {
-            if mv {
-                let _ = std::fs::remove_file(src);
-            }
             true
         }
         Some(e) => {
@@ -531,35 +556,35 @@ fn copy_file(run: &mut Run, src: &Path, dst: &Path, mv: bool) -> bool {
 }
 
 /// Куди класти файл з урахуванням конфлікту; None — пропустити.
-fn resolve(run: &mut Run, src: &Path, dst: PathBuf) -> Option<PathBuf> {
+fn resolve(run: &mut Run, src: &Path, dst: PathBuf) -> Option<(PathBuf, bool)> {
     if !dst.exists() {
-        return Some(dst);
+        return Some((dst, false));
     }
     if src == dst {
-        return Some(unique_name(&dst)); // копія в ту саму теку
+        return Some((unique_name(&dst), false)); // копія в ту саму теку
     }
     match run.ask(src, &dst) {
-        Answer::Replace => Some(dst),
-        Answer::RenameNew => Some(unique_name(&dst)),
+        Answer::Replace => Some((dst, true)),
+        Answer::RenameNew => Some((unique_name(&dst), false)),
         Answer::RenameTo => {
             let name = run.p.rename_to.lock().unwrap().take().unwrap_or_default();
             let name = name.trim();
             if name.is_empty() || name.contains(['\\', '/', ':', '*', '?', '"', '<', '>', '|']) {
-                return Some(unique_name(&dst));
+                return Some((unique_name(&dst), false));
             }
             let t = dst.with_file_name(name);
-            Some(if t.exists() { unique_name(&t) } else { t })
+            Some((if t.exists() { unique_name(&t) } else { t }, false))
         }
         Answer::KeepNewer => {
             let t = |p: &Path| std::fs::metadata(p).and_then(|m| m.modified()).ok();
-            (t(src) > t(&dst)).then_some(dst)
+            (t(src) > t(&dst)).then_some((dst, true))
         }
         Answer::Skip | Answer::Cancel => None,
     }
 }
 
 /// Скопіювати (або перемістити копіюванням) дерево; повертає, чи вдалося все.
-fn copy_tree(run: &mut Run, src: &Path, dst: &Path, mv: bool) -> bool {
+fn copy_tree(run: &mut Run, src: &Path, dst: &Path, mv: bool, replace: bool) -> bool {
     if run.p.cancel.load(Ordering::Relaxed) {
         return false;
     }
@@ -570,14 +595,19 @@ fn copy_tree(run: &mut Run, src: &Path, dst: &Path, mv: bool) -> bool {
             return false;
         }
         let mut all_ok = true;
-        if let Ok(rd) = std::fs::read_dir(src) {
-            for e in rd.flatten() {
+        match std::fs::read_dir(src) {
+            Err(e) => { run.errors.push(format!("«{}»: {e}", src.display())); return false; }
+            Ok(rd) => for entry in rd {
+                let e = match entry {
+                    Ok(e) => e,
+                    Err(e) => { all_ok = false; run.errors.push(format!("«{}»: {e}", src.display())); continue; }
+                };
                 let s = e.path();
                 let d = dst.join(e.file_name());
                 let sub_dir = e.file_type().map(|t| t.is_dir()).unwrap_or(false);
-                let target = if sub_dir { Some(d) } else { resolve(run, &s, d) };
+                let target = if sub_dir { Some((d, false)) } else { resolve(run, &s, d) };
                 match target {
-                    Some(t) => all_ok &= copy_tree(run, &s, &t, mv),
+                    Some((t, overwrite)) => all_ok &= copy_tree(run, &s, &t, mv, overwrite),
                     None => {
                         all_ok = false;
                         let mut f = 0;
@@ -594,7 +624,7 @@ fn copy_tree(run: &mut Run, src: &Path, dst: &Path, mv: bool) -> bool {
         }
         all_ok
     } else {
-        copy_file(run, src, dst, mv)
+        copy_file(run, src, dst, mv, replace)
     }
 }
 
@@ -605,6 +635,7 @@ fn same_volume(a: &Path, b: &Path) -> bool {
 
 /// Копіювати або перемістити `paths` у теку `dest`. Повертає відміну (для журналу).
 pub fn run(paths: Vec<PathBuf>, dest: PathBuf, mv: bool) -> Result<Option<Undo>, String> {
+    if !crate::profile::allows(&dest) || paths.iter().any(|p| !crate::profile::allows(p)) { return Err(crate::profile::OFFLINE.into()); }
     let p = Arc::new(Progress {
         mv,
         total: AtomicU64::new(0),
@@ -696,11 +727,11 @@ pub fn run(paths: Vec<PathBuf>, dest: PathBuf, mv: bool) -> Result<Option<Undo>,
         let is_dir = s.is_dir();
         let existed = d.exists();
         // теки зливаються, файли — питання
-        let target = if is_dir && existed && s != &d { Some(d.clone()) } else { resolve(&mut run, s, d.clone()) };
-        let Some(t) = target else { continue };
+        let target = if is_dir && existed && s != &d { Some((d.clone(), false)) } else { resolve(&mut run, s, d.clone()) };
+        let Some((t, overwrite)) = target else { continue };
         if mv && same_volume(s, &dest) && !t.exists() {
             *p.current.lock().unwrap() = name.to_string_lossy().into_owned();
-            match std::fs::rename(s, &t) {
+            match crate::safe_write::move_new(s, &t) {
                 Ok(()) => {
                     moved.push((t, s.parent().unwrap_or(Path::new("")).to_path_buf()));
                     continue;
@@ -713,12 +744,9 @@ pub fn run(paths: Vec<PathBuf>, dest: PathBuf, mv: bool) -> Result<Option<Undo>,
                 }
             }
         }
-        if t.exists() && !is_dir {
-            // замінюємо існуючий файл
-        }
         let new_top = !t.exists();
         run.top_fail = Arc::default();
-        let ok = copy_tree(&mut run, s, &t, mv);
+        let ok = copy_tree(&mut run, s, &t, mv, overwrite);
         if mv {
             moved_pending.push((t, s.parent().unwrap_or(Path::new("")).to_path_buf(), ok, run.top_fail.clone()));
         } else if new_top {
@@ -730,7 +758,7 @@ pub fn run(paths: Vec<PathBuf>, dest: PathBuf, mv: bool) -> Result<Option<Undo>,
     }
     // теки-джерела переміщення — лише порожні (файл, що не скопіювався, лишає теку на місці)
     for d in &run.rm_dirs {
-        let _ = std::fs::remove_dir(d);
+        if let Err(e) = std::fs::remove_dir(d) { run.errors.push(format!("No se pudo retirar «{}»: {e}", d.display())); }
     }
     for (t, from, ok, fail) in moved_pending {
         if ok && !fail.load(Ordering::Relaxed) {

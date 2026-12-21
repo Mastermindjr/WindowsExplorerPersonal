@@ -23,6 +23,7 @@ fn new_path() -> PathBuf {
 
 /// Увімкнути запис (на початку `main`, після службових режимів).
 pub fn install() {
+    if crate::profile::private() { return; }
     let prev = std::panic::take_hook();
     std::panic::set_hook(Box::new(move |info| {
         let thread = std::thread::current();
@@ -101,6 +102,7 @@ fn visible(h: usize) -> bool {
 /// Стежити за головним вікном: не відповідає понад 2 с — запис у журнал, понад ≈ 10 с — ще й позначка
 /// для наступного запуску (таку програму зазвичай закриває Windows або користувач).
 pub fn watch_hangs() {
+    if crate::profile::private() { return; }
     use std::time::{Duration, Instant};
     let _ = std::thread::Builder::new().name("watchdog".into()).spawn(|| loop {
         std::thread::sleep(Duration::from_secs(1));
@@ -207,11 +209,12 @@ fn module_at(addr: usize) -> Option<(String, usize)> {
 
 fn header() -> String {
     let now = crate::win::local_time_string(std::time::SystemTime::now()).unwrap_or_default();
-    format!("=== {now} · Тека {} · {} ===\n", crate::update::current(), std::env::consts::ARCH)
+    format!("=== {now} · Тека {} · {} ===\n", env!("CARGO_PKG_VERSION"), std::env::consts::ARCH)
 }
 
 /// Дописати запис у журнал і позначку для наступного запуску.
 pub fn record(body: &str) {
+    if crate::profile::private() { return; }
     let entry = format!("{}{body}\n", header());
     append(&entry);
     let _ = std::fs::write(new_path(), entry.as_bytes());
@@ -219,6 +222,7 @@ pub fn record(body: &str) {
 
 /// Запис без повідомлення при наступному запуску (діагностика, як короткі фризи).
 pub fn note(body: &str) {
+    if crate::profile::private() { return; }
     append(&format!("{}{body}\n", header()));
 }
 
@@ -301,6 +305,7 @@ fn trim(p: &std::path::Path) {
 
 /// Запис про збій минулого запуску (один раз): прочитати й прибрати позначку.
 pub fn take_new() -> Option<String> {
+    if crate::profile::private() { return None; }
     let p = new_path();
     let s = std::fs::read_to_string(&p).ok()?;
     let _ = std::fs::remove_file(&p);
@@ -309,6 +314,7 @@ pub fn take_new() -> Option<String> {
 
 /// Увесь журнал (для «Довідка → Журнал збоїв»), найновіші записи — зверху.
 pub fn read_all() -> String {
+    if crate::profile::private() { return String::new(); }
     let s = std::fs::read_to_string(path()).unwrap_or_default();
     let mut entries: Vec<&str> = s.split("=== ").filter(|e| !e.trim().is_empty()).collect();
     entries.reverse();
@@ -378,7 +384,7 @@ pub fn issue_url(report: &str) -> String {
     while n > 2 && enc(&body(n)).len() > ISSUE_BODY_MAX {
         n -= 1;
     }
-    format!("https://github.com/{}/issues/new?title={}&body={}", crate::update::REPO, enc(&title), enc(&body(n)))
+    format!("https://github.com/{}/issues/new?title={}&body={}", crate::REPO, enc(&title), enc(&body(n)))
 }
 
 /// Відсоткове кодування для адреси: лишаються тільки латинські літери, цифри й `-_.~`.
@@ -414,7 +420,7 @@ mod tests {
         let stack: String = (0..400).map(|i| format!("  Teka.exe + 0x{i:X}\n")).collect();
         let report = format!("=== 12.12.2026 02:35 · Тека 0.46.3 · x86_64 ===\nВікно не відповідає понад 2 с\n{stack}\n=== 11.12.2026 · Тека 0.46.1 · x86_64 ===\nстаре\n");
         let url = super::issue_url(&report);
-        assert!(url.starts_with(&format!("https://github.com/{}/issues/new?title=", crate::update::REPO)));
+        assert!(url.starts_with(&format!("https://github.com/{}/issues/new?title=", crate::REPO)));
         assert!(url.len() < 8000, "{}", url.len());
         let (title, body) = url.split_once("?title=").unwrap().1.split_once("&body=").unwrap();
         assert_eq!(crate::ftp::pct_decode(title), "Вікно не відповідає понад 2 с (Тека 0.46.3)");

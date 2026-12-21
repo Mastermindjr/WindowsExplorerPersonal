@@ -56,6 +56,7 @@ fn net_watcher(changed: Arc<Mutex<HashSet<PathBuf>>>, ctx: egui::Context) -> std
 impl App {
     pub fn new(cc: &eframe::CreationContext<'_>, cfg: Config, startup: Vec<String>) -> Self {
         // запис минулого запуску — до того, як цей запуск зможе зробити власний
+        let cfg = crate::profile::sanitize(cfg);
         let crash_report = crate::crashlog::take_new().map(|s| (s, true));
         // канал — найперше: поки триває запуск, повторний запуск має знайти цю «Теку», а не відкрити другу
         let inbox: Arc<Mutex<Vec<String>>> = Arc::new(Mutex::new(startup));
@@ -65,7 +66,7 @@ impl App {
         crate::theme::apply(&cc.egui_ctx, &cfg.theme);
         crate::copier::set_ctx(cc.egui_ctx.clone());
         crate::copier::set_prefs(cfg.nav.copy_conflict, cfg.nav.copy_clear_ro, cfg.nav.copy_unbuffered, cfg.nav.copy_threads);
-        crate::jobs::set_log(Some(crate::config::path().with_file_name("teka-journal.csv")));
+        crate::jobs::set_log((!crate::profile::private()).then(|| crate::config::path().with_file_name("teka-journal.csv")));
         crate::tools::set_labels(&cfg.nav.label_defs);
         crate::i18n::set(&cfg.nav.lang);
         crate::evalcol::set_cols(&cfg.nav.custom_cols);
@@ -77,23 +78,17 @@ impl App {
         }
         crate::decoders::set_ext(&cfg.nav.ext_decoders);
         crate::cloud::set_ids(crate::cloud::ids_of(&cfg.nav));
-        crate::cloud::set_store(Some(crate::config::path().with_file_name("teka-cloud.dat")));
+        crate::cloud::set_store((!crate::profile::private() && !crate::profile::local()).then(|| crate::config::path().with_file_name("teka-cloud.dat")));
         crate::cloud::set_waker(cc.egui_ctx.clone());
-        // оновлення: прибрати рештки попереднього, перевірити нову версію у фоні
-        crate::update::cleanup();
         std::thread::spawn(|| crate::archive::clean_temp(false));
-        crate::update::set_waker(cc.egui_ctx.clone());
-        if cfg.nav.update_check {
-            crate::update::check();
-        }
         // після оновлення чи перенесення exe — команди заміни Провідника мають вести сюди
-        crate::system::refresh_explorer_commands();
+        if !crate::profile::private() { crate::system::refresh_explorer_commands(); }
         let hotkey = if cfg.hotkey { crate::system::Hotkey::start(cc.egui_ctx.clone()).ok() } else { None };
         crate::system::remember_main();
         win::watch_drives();
         crate::crashlog::watch_hangs();
-        crate::shellmenu::warm_up(cc.egui_ctx.clone());
-        let started_bg = std::env::args().any(|a| a == "--background");
+        if !crate::profile::local() { crate::shellmenu::warm_up(cc.egui_ctx.clone()); }
+        let started_bg = !crate::profile::private() && std::env::args().any(|a| a == "--background");
         if cfg.nav.autostart {
             // оновити шлях у ключі Run (exe могли перенести), не перехоплюючи автозапуск іншої копії
             crate::background::refresh_autostart();
@@ -111,7 +106,7 @@ impl App {
             (crate::i18n::t("Відео"), folders::VIDEOS),
         ]
         .iter()
-        .filter_map(|(n, id)| win::known_folder(id).map(|p| (n.to_string(), p)))
+        .filter_map(|(n, id)| win::known_folder(id).filter(|p| crate::profile::allows(p)).map(|p| (n.to_string(), p)))
         .collect();
 
         let deff = cfg.formats.default.clone();
@@ -155,7 +150,6 @@ impl App {
             link_prev: [None, None],
             hover_pane: None,
             focus_quick: false,
-            update_win: false,
             crash_report,
             text_focus: false,
             paste_was_down: false,
@@ -278,6 +272,7 @@ impl App {
     /// скидання). Викликається на початку кадру, поки поля `App` — стан головного вікна.
     /// Вікна інструментів, переглядачі й черга операцій лишаються; вкладки й другі вікна — з `cfg`.
     pub(super) fn apply_config(&mut self, ctx: &egui::Context, cfg: Config) {
+        let cfg = crate::profile::sanitize(cfg);
         crate::theme::apply(ctx, &cfg.theme);
         crate::copier::set_prefs(cfg.nav.copy_conflict, cfg.nav.copy_clear_ro, cfg.nav.copy_unbuffered, cfg.nav.copy_threads);
         crate::tools::set_labels(&cfg.nav.label_defs);
@@ -409,13 +404,14 @@ impl App {
     }
 
     pub(super) fn save_config(&self) {
-        self.config_now().save();
+        if !crate::profile::private() { self.config_now().save(); }
     }
 
     /// Вкладки між запусками (0.42): коли вкладки головного вікна змінилися (перехід у теку, нова чи
     /// закрита вкладка), налаштування одразу готуються до запису (`Config::save_later`) і пишуться не
     /// частіше ніж раз на секунду; при завершенні сеансу Windows недописане пише `system::watch_end_session`.
     pub(super) fn autosave_tabs(&mut self) {
+        if crate::profile::private() { return; }
         use std::hash::{Hash, Hasher};
         let mut h = std::collections::hash_map::DefaultHasher::new();
         {
@@ -499,7 +495,7 @@ impl App {
 
 /// Вкладки обох панелей головного вікна з налаштувань (порожня панель — «Цей ПК» / «Завантаження»).
 pub(super) fn panes_from(cfg: &Config) -> [Pane; 2] {
-    let downloads = win::known_folder(&folders::DOWNLOADS).map(Loc::Dir).unwrap_or(Loc::ThisPc);
+    let downloads = win::known_folder(&folders::DOWNLOADS).filter(|p| crate::profile::allows(p)).map(Loc::Dir).unwrap_or(Loc::ThisPc);
     let deff = cfg.formats.default.clone();
     let mk = |v: &Vec<String>, fmts: &Vec<FolderFormat>, metas: &Vec<crate::config::TabMeta>, act: usize, default: Loc| {
         let mut tabs: Vec<Tab> = v

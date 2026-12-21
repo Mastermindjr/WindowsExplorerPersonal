@@ -192,8 +192,6 @@ pub enum Action {
     ExportList,
     CopyList,
     ShowJobs,
-    /// «Довідка → Перевірити оновлення»
-    CheckUpdate,
     /// «Довідка → Журнал збоїв»
     ShowCrashLog,
     // --- фаза 3

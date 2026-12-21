@@ -21,6 +21,7 @@ fn w(s: &str) -> Vec<u16> {
 
 /// CLSID обробника попереднього перегляду для розширення (з реєстру, як у Провіднику).
 pub fn handler_clsid(path: &Path) -> Option<GUID> {
+    if crate::profile::local() { return None; }
     let ext = path.extension()?.to_string_lossy().to_lowercase();
     let assoc = w(&format!(".{ext}"));
     let iid = w("{8895b1c6-b41f-4c1c-a562-0d564250836f}");

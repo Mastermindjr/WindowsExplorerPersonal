@@ -37,6 +37,7 @@ impl App {
     /// Шлях ззовні (0.42): якщо тека вже відкрита у вкладці (спершу активна панель, у ній — активна
     /// вкладка), перейти до цієї вкладки, а файл — виділити в ній; інакше нова вкладка в активній панелі.
     pub(super) fn open_external(&mut self, path: PathBuf) {
+    if !crate::profile::allows(&path) { self.status(crate::profile::OFFLINE); return; }
         // «Цей ПК», Кошик, «Мережа» з робочого столу (0.44.16)
         if let Some(loc) = Loc::from_shell(&path.to_string_lossy()) {
             let panes: &[usize] = if self.dual { &[self.active, 1 - self.active] } else { &[self.active] };
@@ -355,6 +356,13 @@ impl App {
     pub(super) fn ensure_loaded(&mut self) {
         for p in self.visible_panes() {
             if !self.tab(p).loaded {
+                if crate::profile::blocked(&self.tab(p).loc) {
+                    let tab = self.panes[p].tab_mut();
+                    tab.entries.clear();
+                    tab.loaded = true;
+                    tab.error = Some(crate::profile::OFFLINE.into());
+                    continue;
+                }
                 if self.defer_net(p) {
                     continue;
                 }

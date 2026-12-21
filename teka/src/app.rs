@@ -12,7 +12,7 @@ use eframe::egui::{
 
 mod chrome;
 mod menubar;
-mod update;
+mod crash;
 mod wins;
 mod events;
 mod load;
@@ -103,8 +103,6 @@ pub struct App {
     hover_pane: Option<usize>,
     /// Поставити фокус у поле пошуку рядка меню (Ctrl+Shift+L).
     focus_quick: bool,
-    /// відкрито вікно оновлення (`app/update.rs`)
-    update_win: bool,
     /// Вікно журналу збоїв: (текст, це збій минулого запуску) — 0.44.4
     crash_report: Option<(String, bool)>,
     text_focus: bool,
@@ -331,7 +329,6 @@ impl eframe::App for App {
             crate::config::flush();
             crate::system::quit_now();
         }
-        self.update_steps();
         self.repaint_watch.frame(ctx);
         if cfg!(debug_assertions) && std::env::var_os("TEKA_REPAINT_TEST").is_some() {
             ctx.request_repaint(); // перевірка `RepaintWatch`: штучні безперервні кадри

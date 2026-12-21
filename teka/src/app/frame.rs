@@ -640,7 +640,8 @@ impl App {
         if let Some(w) = &mut self.settings {
             match w.ui(ctx) {
                 Some(crate::settings::SettingsOut::Close) => self.settings = None,
-                Some(crate::settings::SettingsOut::Changed(s)) => {
+                Some(crate::settings::SettingsOut::Changed(mut s)) => {
+                    crate::profile::restrict(&mut s.nav);
                     if s.theme != self.theme {
                         crate::theme::apply(ctx, &s.theme);
                     }
@@ -760,7 +761,6 @@ impl App {
         if self.settings.as_ref().is_some_and(|w| w.close_after) {
             self.settings = None;
         }
-        self.update_ui(ctx);
         self.crash_ui(ctx);
         self.backup_window(ctx);
         if let Some(w) = &mut self.props {

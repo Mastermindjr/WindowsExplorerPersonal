@@ -44,6 +44,7 @@ pub fn take_changed() -> bool {
 
 /// Курсор на «Мережі» в дереві: почати читання ще до кліку.
 pub fn prefetch() {
+    if crate::profile::local() { return; }
     refresh(Duration::from_secs(60));
 }
 
@@ -100,6 +101,7 @@ fn entry(name: &str, path: PathBuf) -> Entry {
 
 /// Вміст: `None` — комп'ютери мережі, `Some("\\сервер")` — його спільні теки.
 pub fn list(server: Option<&str>) -> Result<Vec<Entry>, String> {
+    crate::profile::require_network()?;
     match server {
         None => {
             refresh(Duration::from_secs(3));
@@ -118,6 +120,7 @@ pub fn is_device(p: &Path) -> bool {
 
 /// Відкрити пристрій так, як це робить Провідник (типова дія оболонки — зазвичай вебсторінка пристрою).
 pub fn open_device(p: &Path) {
+    if crate::profile::local() { return; }
     let p = p.to_path_buf();
     std::thread::spawn(move || unsafe {
         use windows_sys::Win32::UI::Shell::{SHParseDisplayName, ShellExecuteExW, SEE_MASK_IDLIST, SHELLEXECUTEINFOW};

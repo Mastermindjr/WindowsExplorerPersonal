@@ -270,6 +270,7 @@ pub fn is_dir_quick(p: &Path) -> Option<bool> {
 
 /// Раз на 30 с перевірити мережеві диски у фоні: комп'ютер міг прокинутися або заснути.
 pub fn poll_net_drives(drives: &[DriveInfo]) {
+    if crate::profile::local() { return; }
     for l in drives.iter().filter(|d| d.kind == DriveKind::Network).filter_map(|d| d.root.to_string_lossy().chars().next()) {
         let old = NET_DRIVES.lock().unwrap().get(&l).is_some_and(|d| d.checked.is_some_and(|t| t.elapsed() > std::time::Duration::from_secs(30)));
         if old {
@@ -290,6 +291,7 @@ static UNCONNECTED: std::sync::Mutex<std::collections::BTreeMap<char, String>> =
 
 /// Куди веде збережений диск `letter` (HKCU\Network; без звертання до мережі).
 fn remembered(letter: char) -> Option<String> {
+    if crate::profile::local() { return None; }
     use windows_sys::Win32::System::Registry::{RegGetValueW, HKEY_CURRENT_USER, RRF_RT_REG_SZ};
     let mut buf = [0u16; 1024];
     let mut len = std::mem::size_of_val(&buf) as u32;
@@ -320,6 +322,7 @@ pub fn net_drive_state(root: &Path) -> Option<&'static str> {
 /// мережу — лише у фоні й лише коли теку відкриває користувач: повторні спроби з хибним паролем
 /// могли б заблокувати його обліковий запис.
 pub fn connect_net_drive(p: &Path) -> std::io::Result<()> {
+    if crate::profile::local() { return Err(std::io::Error::new(std::io::ErrorKind::PermissionDenied, crate::profile::OFFLINE)); }
     use windows_sys::Win32::NetworkManagement::WNet::{WNetAddConnection2W, NETRESOURCEW, RESOURCETYPE_DISK};
     use std::path::{Component, Prefix};
     let Some(Component::Prefix(pre)) = p.components().next() else { return Ok(()) };
@@ -392,6 +395,7 @@ pub fn net_login_needed(p: &Path) -> bool {
 /// Увійти на сервер через вікно Windows (пароль «Тека» не бачить; запам'ятати його пропонує сама Windows).
 /// Чекає на користувача — лише у фоні. Помилка 1223 — користувач передумав.
 pub fn net_login(p: &Path, owner: isize) -> std::io::Result<()> {
+    if crate::profile::local() { return Err(std::io::Error::new(std::io::ErrorKind::PermissionDenied, crate::profile::OFFLINE)); }
     let Some(root) = net_root(p) else { return Ok(()) };
     if !SIGNING_IN.lock().unwrap().insert(root.clone()) {
         return Ok(()); // вікно входу вже відкрите
@@ -463,6 +467,7 @@ pub fn free_letters() -> Vec<char> {
 /// Підключити спільну теку як диск `letter`. `keep` — підключати й під час входу у Windows, `other` — спершу спитати
 /// ім'я й пароль. Пароль питає Windows у своєму вікні; помилка 1223 — користувач передумав. Чекає — лише у фоні.
 pub fn map_drive(letter: char, share: &str, keep: bool, other: bool, owner: isize) -> std::io::Result<()> {
+    if crate::profile::local() { return Err(std::io::Error::new(std::io::ErrorKind::PermissionDenied, crate::profile::OFFLINE)); }
     use windows_sys::Win32::NetworkManagement::WNet::{WNetAddConnection3W, CONNECT_INTERACTIVE, CONNECT_PROMPT, CONNECT_TEMPORARY, CONNECT_UPDATE_PROFILE, NETRESOURCEW, RESOURCETYPE_DISK};
     let (mut local, mut remote) = (wide(&format!("{letter}:")), wide(share));
     let mut nr: NETRESOURCEW = unsafe { std::mem::zeroed() };
@@ -481,6 +486,7 @@ pub fn map_drive(letter: char, share: &str, keep: bool, other: bool, owner: isiz
 
 /// Відключити мережевий диск і забути його. `force` — навіть з відкритими файлами. Чекає — лише у фоні.
 pub fn unmap_drive(root: &Path, force: bool) -> std::io::Result<()> {
+    if crate::profile::local() { return Err(std::io::Error::new(std::io::ErrorKind::PermissionDenied, crate::profile::OFFLINE)); }
     use windows_sys::Win32::NetworkManagement::WNet::{WNetCancelConnection2W, CONNECT_UPDATE_PROFILE};
     let name = wide(root.to_string_lossy().trim_end_matches('\\'));
     let mut tries = 0;
@@ -522,7 +528,7 @@ pub(super) fn net_root(p: &Path) -> Option<PathBuf> {
     let root = PathBuf::from(format!("{}\\", pre.as_os_str().to_string_lossy()));
     match pre.kind() {
         Prefix::UNC(..) | Prefix::VerbatimUNC(..) => Some(root),
-        Prefix::Disk(l) if is_net_letter(l as char) => Some(root),
+        Prefix::Disk(l) | Prefix::VerbatimDisk(l) if is_net_letter(l as char) => Some(root),
         _ => None,
     }
 }
@@ -597,6 +603,7 @@ pub fn dir_available(p: &Path) -> bool {
 }
 
 pub(super) fn check_net_dirs() {
+    if crate::profile::local() { return; }
     // недоступний сервер відповідає тайм-аутом на кожен запит — решту його тек у цій черзі не питати
     let mut dead: Vec<PathBuf> = Vec::new();
     loop {
@@ -660,6 +667,7 @@ pub(super) fn drives_with(every: Option<std::time::Duration>) -> Vec<DriveInfo> 
             let dt = unsafe { GetDriveTypeW(wide(&root).as_ptr()) };
             (letter, root, dt)
         })
+        .filter(|(_, _, dt)| !crate::profile::local() || *dt != 4)
         .collect();
     // усі диски питати одночасно, чекати — лише на ті, що почали щойно
     let mut wait: Vec<char> = Vec::new();

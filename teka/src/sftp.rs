@@ -122,6 +122,7 @@ impl Cut {
 
 /// TCP + рукостискання (без перевірки ключа й входу).
 fn handshake(site: &Site) -> Result<(Session, Cut), String> {
+    crate::profile::require_network()?;
     let addr = (site.host.as_str(), site.port)
         .to_socket_addrs()
         .map_err(|_| crate::i18n::t("SFTP: сервер не знайдено").to_string())?
@@ -158,6 +159,7 @@ fn check_host(sess: &Session, site: &Site) -> Result<(), String> {
 
 /// Додати ключ сервера в known_hosts, якщо його відбиток збігається з показаним користувачу.
 pub fn trust(site: &Site, shown_fp: &str) -> Result<(), String> {
+    if crate::profile::private() { return Err("Usa --persist para registrar una clave SFTP nueva.".into()); }
     let (sess, _cut) = handshake(site)?;
     let fp = fingerprint(&sess);
     if fp != shown_fp {

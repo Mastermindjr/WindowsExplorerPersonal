@@ -1,4 +1,4 @@
-param([string]$Harness)
+param([string]$Harness, [switch]$Personal)
 # Solo en el runner hospedado de este workflow. La VM se descarta al terminar.
 $ErrorActionPreference = 'Stop'
 if ($env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or $env:GITHUB_REPOSITORY -ne 'Mastermindjr/WindowsExplorerPersonal') { throw 'Solo CI desechable' }
@@ -26,11 +26,15 @@ Start-Sleep -Seconds 3
 if (!(Read-Flow $start 'curl.exe' | Where-Object { $_ -like '5157 *' })) { throw 'Control WFP no validado' }
 Write-Output 'Control 5157 confirmado'
 $invalid = $false
-foreach ($mode in 'original','local') {
+$profiles = if ($Personal) { 'privado','persistente' } else { 'original','local' }
+foreach ($mode in $profiles) {
     $dir = New-Item -ItemType Directory -Path (Join-Path $env:RUNNER_TEMP "Teka-$mode")
     $exe = Join-Path $dir.FullName 'Teka.exe'
     if ($Harness) { Copy-Item $Harness $exe } else { Copy-Item teka/target/release/Teka.exe $exe }
     $env:AUDIT_PROFILE = $mode
+    if ($mode -eq 'persistente') {
+        '{"welcomed":true,"nav":{"update_check":true,"backup_auto":false},"tabs":[["network:"],["sftp://example.invalid/"]]}' | Set-Content (Join-Path $dir.FullName 'teka.json') -Encoding utf8NoBOM
+    }
     if ($mode -eq 'local') {
         '{"welcomed":true,"nav":{"update_check":false,"autostart":false,"background":false,"events_on":false,"index_on":false,"backup_auto":false}}' | Set-Content (Join-Path $dir.FullName 'teka.json') -Encoding utf8NoBOM
     }
@@ -65,6 +69,10 @@ foreach ($mode in 'original','local') {
     Write-Output "$mode WFP=$($flows.Count) DNS=$($dns.Count) api.github.com=$($github.Count)"
     $flows | Group-Object | Select-Object Name,Count | Format-Table
     if ($mode -eq 'original' -and !$github.Count -and !$flows.Count) { $invalid = $true }
-    if ($mode -eq 'local' -and ($flows.Count -or $dns.Count)) { $invalid = $true }
+    if (($Personal -or $mode -eq 'local') -and ($flows.Count -or $dns.Count)) { $invalid = $true }
+    if ($mode -eq 'privado') {
+        $extra = Get-ChildItem -LiteralPath $dir.FullName -Force | Where-Object Name -NotIn 'Teka.exe','error.txt','inicializado.txt','final.txt'
+        if ($extra) { $extra.Name; $invalid = $true }
+    }
 }
 if ($invalid) { throw 'Verificar actividad o arranque inconcluso' }

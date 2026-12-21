@@ -184,10 +184,6 @@ impl App {
             Action::ShowCrashLog => {
                 self.crash_report = Some((crate::crashlog::read_all(), false));
             }
-            Action::CheckUpdate => {
-                self.update_win = true;
-                crate::update::check();
-            }
             Action::ShowJobs => {
                 self.find_open = !(self.find_open && self.find.tab == 1);
                 self.find.tab = 1;

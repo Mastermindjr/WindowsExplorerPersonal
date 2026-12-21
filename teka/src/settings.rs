@@ -128,6 +128,7 @@ pub fn export_backup() -> Result<std::path::PathBuf, String> {
 pub const AUTO_PREFIX: &str = "teka-auto-";
 
 fn export_named(prefix: &str) -> Result<std::path::PathBuf, String> {
+    if crate::profile::private() { return Err("La sesión privada no crea copias de ajustes.".into()); }
     let dir = backup_dir();
     std::fs::create_dir_all(&dir).map_err(|e| crate::tr!("Не вдалося створити теку копій: {}", crate::model::io_err(&e)))?;
     // «РРРР-ММ-ДД_гг-хх-сс» — копії впорядковуються за назвою й не перезаписують одна одну
@@ -149,6 +150,7 @@ fn export_named(prefix: &str) -> Result<std::path::PathBuf, String> {
 /// Автоматична копія: якщо `force` або останній автоматичній копії понад 20 годин. Потім лишає
 /// `keep` найновіших автоматичних копій, старіші — у Кошик. Ручні копії не чіпає.
 pub fn auto_backup(keep: usize, force: bool) -> Result<Option<std::path::PathBuf>, String> {
+    if crate::profile::private() { return Ok(None); }
     if !crate::config::path().is_file() {
         return Ok(None);
     }
@@ -299,7 +301,6 @@ impl SettingsWin {
                 n.startup = dn.startup;
                 n.new_tab = dn.new_tab;
                 n.restore_windows = dn.restore_windows;
-                n.update_check = dn.update_check;
             }
             5 => {
                 s.hotkey = d.hotkey;

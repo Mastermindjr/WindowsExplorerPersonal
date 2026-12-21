@@ -1,0 +1,86 @@
+name: WindowsExplorerPersonal
+on:
+  push:
+    branches: [personal]
+    paths: ['teka/**', 'auditoria/**', '.github/workflows/personal.yml', 'PORTATIL.md']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: windows-2025
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        task: [audit, tests, portable]
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: teka
+    env:
+      CARGO_PROFILE_TEST_DEBUG: '0'
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - name: RustSec
+        if: matrix.task == 'audit'
+        run: |
+          Invoke-WebRequest https://github.com/rustsec/rustsec/releases/download/cargo-audit/v0.23.0/cargo-audit-x86_64-pc-windows-msvc-v0.23.0.zip -OutFile ../audit.zip
+          if ((Get-FileHash ../audit.zip).Hash -ne 'aafeb61206730029601a72e669a12231f8674427e6248d02f6cb382cb36d56b4') { throw 'Checksum' }
+          Expand-Archive ../audit.zip ../audit
+          git clone --depth 1 https://github.com/RustSec/advisory-db.git ../db
+          if ($LASTEXITCODE) { throw 'RustSec database' }
+          git -C ../db rev-parse HEAD
+          $bin = (Get-ChildItem ../audit -Recurse -Filter cargo-audit.exe).FullName
+          & $bin audit --db ../db --no-fetch --file Cargo.lock
+      - name: Rust MSVC
+        if: matrix.task != 'audit'
+        run: |
+          rustup toolchain install 1.100.1-x86_64-pc-windows-msvc --profile minimal
+          if ($LASTEXITCODE) { throw 'Rust' }
+          rustc +1.100.1 -Vv
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
+        if: matrix.task != 'audit'
+        with:
+          workspaces: teka
+          key: ${{ matrix.task }}
+          cache-on-failure: true
+      - if: matrix.task != 'audit'
+        run: cargo +1.100.1 fetch --locked --target x86_64-pc-windows-msvc
+      - name: Pruebas
+        if: matrix.task == 'tests'
+        run: cargo +1.100.1 test --bin Teka --frozen -- --test-threads=1
+      - name: Red y privacidad
+        if: matrix.task == 'tests'
+        working-directory: .
+        run: |
+          Add-Content teka/src/main.rs -Value (Get-Content auditoria/inicializacion.rs -Raw)
+          $messages = cargo +1.100.1 test --manifest-path teka/Cargo.toml --bin Teka --frozen --no-run --message-format=json-render-diagnostics
+          if ($LASTEXITCODE) { throw 'test binary' }
+          $bins = @($messages | ForEach-Object { ConvertFrom-Json -InputObject $_ } | Where-Object { $_.executable -and $_.target.name -eq 'Teka' -and $_.profile.test } | Select-Object -ExpandProperty executable)
+          if ($bins.Count -ne 1) { throw 'test binary' }
+          ./auditoria/arranque.ps1 -Harness $bins[0] -Personal
+      - name: Integridad
+        if: matrix.task == 'tests'
+        run: python ../auditoria/copias.py
+      - name: Compilar versión portátil
+        if: matrix.task == 'portable'
+        run: |
+          cargo +1.100.1 build --release --frozen
+          if ($LASTEXITCODE) { throw 'release' }
+          New-Item ../portable -ItemType Directory
+          Copy-Item target/release/Teka.exe ../portable/WindowsExplorerPersonal.exe
+          Copy-Item ../PORTATIL.md,../LICENSE ../portable/
+          Set-Content ../portable/COMMIT.txt $env:GITHUB_SHA -Encoding ascii
+          $hash = (Get-FileHash ../portable/WindowsExplorerPersonal.exe).Hash
+          Write-Output "SHA256 $hash"
+          Set-Content ../portable/SHA256.txt "$hash  WindowsExplorerPersonal.exe" -Encoding ascii
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: matrix.task == 'portable'
+        with:
+          name: WindowsExplorerPersonal-x64
+          path: portable/
+          if-no-files-found: error
+          retention-days: 14

@@ -205,11 +205,8 @@ pub fn split(p: &Path) -> Option<(Site, String)> {
     parse(&p.to_string_lossy()).map(|(s, path, _)| (s, path))
 }
 
-pub fn remember_password(base: &str, pass: &str, save: bool) {
+pub fn remember_password(base: &str, pass: &str, _save: bool) {
     PASSWORDS.lock().unwrap().get_or_insert_with(HashMap::new).insert(base.to_string(), pass.to_string());
-    if save {
-        crate::win::cred_write(&format!("Teka:{base}"), pass);
-    }
 }
 
 pub fn forget_password(base: &str) {
@@ -225,9 +222,7 @@ pub fn password(site: &Site) -> Option<String> {
     if site.user == "anonymous" && !site.sftp {
         return Some("teka@".into());
     }
-    let p = crate::win::cred_read(&format!("Teka:{}", site.base))?;
-    PASSWORDS.lock().unwrap().get_or_insert_with(HashMap::new).insert(site.base.clone(), p.clone());
-    Some(p)
+    None
 }
 
 /// Текст у панелі, поки триває з'єднання.
@@ -274,6 +269,7 @@ pub(crate) fn last_error(what: &str) -> String {
 
 /// З'єднання: (сесія, з'єднання).
 fn connect(site: &Site) -> Result<(Handle, Handle), String> {
+    crate::profile::require_network()?;
     let Some(pass) = password(site) else { return Err(NEED_PASSWORD.into()) };
     unsafe {
         let s = Handle(InternetOpenW(wide("Teka").as_ptr(), INTERNET_OPEN_TYPE_PRECONFIG, std::ptr::null(), std::ptr::null(), 0));

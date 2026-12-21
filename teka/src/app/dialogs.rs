@@ -537,7 +537,8 @@ impl App {
                         ui.add(TextEdit::singleline(path).desired_width(260.0));
                         ui.end_row();
                     });
-                    ui.checkbox(save, crate::i18n::t("Зберегти пароль у Диспетчері облікових даних Windows"));
+                    *save = false;
+                    ui.label("Contraseña solo en memoria");
                     if edit.is_some() {
                         ui.label(RichText::new(crate::i18n::t("Порожній пароль — лишити збережений.")).small().color(dim()));
                     }
@@ -772,7 +773,8 @@ impl App {
                     if r.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter)) {
                         submit = true;
                     }
-                    ui.checkbox(save, crate::i18n::t("Зберегти в Диспетчері облікових даних Windows"));
+                    *save = false;
+                    ui.label("Contraseña solo en memoria");
                     ui.horizontal(|ui| {
                         if ui.button(crate::i18n::t("   Увійти   ")).clicked() {
                             submit = true;
