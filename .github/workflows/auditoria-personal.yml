@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mode: ${{ fromJSON(startsWith(github.event.head_commit.message, '[pruebas]') && '["pruebas"]' || '["pruebas","arranque"]') }}
+        mode: ${{ fromJSON(startsWith(github.event.head_commit.message, '[inicializacion]') && '["inicializacion"]' || '["pruebas","arranque","inicializacion"]') }}
     steps:
       - name: Obtener la referencia pública sin credenciales
         shell: pwsh
@@ -56,3 +56,14 @@ jobs:
       - name: Comparar dos arranques con bloqueo de salida
         if: matrix.mode == 'arranque'
         run: ./auditoria/arranque.ps1
+      - name: Comparar inicialización sin ventana en un binario de prueba
+        if: matrix.mode == 'inicializacion'
+        env:
+          CARGO_PROFILE_TEST_DEBUG: '0'
+        run: |
+          Add-Content teka/src/main.rs -Value (Get-Content auditoria/inicializacion.rs -Raw)
+          cargo +1.100.1 test --manifest-path teka/Cargo.toml --bin Teka --frozen --no-run
+          if ($LASTEXITCODE) { throw 'build' }
+          $binaries = @(Get-ChildItem teka/target/debug/deps/Teka-*.exe)
+          if ($binaries.Count -ne 1) { throw 'Esperado un binario de pruebas' }
+          ./auditoria/arranque.ps1 -Harness $binaries[0].FullName

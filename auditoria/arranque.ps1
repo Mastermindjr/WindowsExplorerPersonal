@@ -1,3 +1,4 @@
+param([string]$Harness)
 # Solo en el runner hospedado de este workflow. La VM se descarta al terminar.
 $ErrorActionPreference = 'Stop'
 if ($env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or $env:GITHUB_REPOSITORY -ne 'Mastermindjr/WindowsExplorerPersonal') { throw 'Solo CI desechable' }
@@ -28,22 +29,36 @@ $invalid = $false
 foreach ($mode in 'original','local') {
     $dir = New-Item -ItemType Directory -Path (Join-Path $env:RUNNER_TEMP "Teka-$mode")
     $exe = Join-Path $dir.FullName 'Teka.exe'
-    Copy-Item teka/target/release/Teka.exe $exe
+    if ($Harness) { Copy-Item $Harness $exe } else { Copy-Item teka/target/release/Teka.exe $exe }
+    $env:AUDIT_PROFILE = $mode
     if ($mode -eq 'local') {
         '{"welcomed":true,"nav":{"update_check":false,"autostart":false,"background":false,"events_on":false,"index_on":false,"backup_auto":false}}' | Set-Content (Join-Path $dir.FullName 'teka.json') -Encoding utf8NoBOM
     }
     Block-Program $exe $mode
     $start = Get-Date
-    $proc = Start-Process -FilePath $exe -WorkingDirectory $dir.FullName -WindowStyle Hidden -PassThru
+    $opts = @{RedirectStandardError=(Join-Path $dir.FullName 'error.txt')}
+    if ($Harness) { $opts.ArgumentList = '--exact auditoria_inicio --nocapture' }
+    $proc = Start-Process -FilePath $exe -WorkingDirectory $dir.FullName -WindowStyle Hidden -PassThru @opts
     Start-Sleep -Seconds 35
     $proc.Refresh()
     Write-Output "$mode exited=$($proc.HasExited) window=$($proc.MainWindowHandle -ne 0)"
-    if ($proc.HasExited) { $invalid = $true }
+    if ($proc.HasExited) {
+        $invalid = $true
+        Write-Output "exit=$($proc.ExitCode)"
+        Get-Content $opts.RedirectStandardError -Tail 6
+    }
     else {
         [void]$proc.CloseMainWindow()
         if (!$proc.WaitForExit(5000)) { $proc.Kill(); $proc.WaitForExit() }
     }
     Start-Sleep -Seconds 3
+    if ($Harness) {
+        foreach ($marker in 'inicializado.txt','final.txt') {
+            $path = Join-Path $dir.FullName $marker
+            if (Test-Path $path) { Write-Output "$mode $marker $(Get-Content $path)" }
+            else { $invalid = $true }
+        }
+    }
     $flows = @(Read-Flow $start 'teka.exe')
     $dns = @(Get-WinEvent -FilterHashtable @{LogName='Microsoft-Windows-DNS-Client/Operational';StartTime=$start} -ErrorAction SilentlyContinue | Where-Object { $_.ProcessId -eq $proc.Id })
     $github = @($dns | Where-Object { $_.ToXml() -match 'api\.github\.com' })
