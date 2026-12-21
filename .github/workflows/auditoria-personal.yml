@@ -62,8 +62,8 @@ jobs:
           CARGO_PROFILE_TEST_DEBUG: '0'
         run: |
           Add-Content teka/src/main.rs -Value (Get-Content auditoria/inicializacion.rs -Raw)
-          cargo +1.100.1 test --manifest-path teka/Cargo.toml --bin Teka --frozen --no-run
+          $messages = cargo +1.100.1 test --manifest-path teka/Cargo.toml --bin Teka --frozen --no-run --message-format=json-render-diagnostics
           if ($LASTEXITCODE) { throw 'build' }
-          $binaries = @(Get-ChildItem teka/target/debug/deps/Teka-*.exe)
+          $binaries = @($messages | ForEach-Object { ConvertFrom-Json -InputObject $_ } | Where-Object { $_.executable -and $_.target.name -eq 'Teka' -and $_.profile.test } | Select-Object -ExpandProperty executable)
           if ($binaries.Count -ne 1) { throw 'Esperado un binario de pruebas' }
-          ./auditoria/arranque.ps1 -Harness $binaries[0].FullName
+          ./auditoria/arranque.ps1 -Harness $binaries[0]
