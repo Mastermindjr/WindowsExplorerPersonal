@@ -10,6 +10,17 @@ fn auditoria_inicio() {
     assert!(cfg.tabs.iter().flatten().all(|s| s.is_empty()));
     assert!(network::list(None).is_err());
     assert!(!profile::allows(std::path::Path::new(r"\\example.invalid\data")));
+    // Exercise the same background listing as the panes, with the real local policy.
+    let list = |dir| {
+        model::list_dir_bg(dir, Default::default(), true, (model::SortKey::Name, false))
+            .recv_timeout(std::time::Duration::from_secs(5))
+            .expect("folder listing timed out")
+    };
+    assert!(!list(r"C:\".into()).expect("local drive").is_empty());
+    let cwd = std::env::current_dir().unwrap();
+    let entries = list(cwd.clone()).expect("local subfolder");
+    assert!(entries.iter().any(|e| e.path == cwd.join("Teka.exe")));
+    assert_eq!(list(r"\\example.invalid\data".into()).err().as_deref(), Some(profile::OFFLINE));
     network::prefetch();
     cfg.save();
     assert_eq!(config::path().exists(), !private);

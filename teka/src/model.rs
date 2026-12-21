@@ -184,8 +184,14 @@ pub fn list_dir_bg(dir: PathBuf, expanded: std::collections::HashSet<PathBuf>, s
         static TYPES: std::sync::Mutex<Option<TypeNames>> = std::sync::Mutex::new(None);
         let mut types = TYPES.lock().unwrap().clone().unwrap_or_default();
         // збережений, але не підключений мережевий диск — спершу підключити
-        let r = win::connect_net_drive(&dir).and_then(|_| list_dir(&dir, show_hidden, &mut types));
-        win::note_net_error(&dir, r.as_ref().err());
+        // Local sessions skip reconnection. list_dir still checks the path before reading.
+        let r = if crate::profile::local() {
+            list_dir(&dir, show_hidden, &mut types)
+        } else {
+            let result = win::connect_net_drive(&dir).and_then(|_| list_dir(&dir, show_hidden, &mut types));
+            win::note_net_error(&dir, result.as_ref().err());
+            result
+        };
         let r = r.map_err(|e| io_err(&e)).map(|mut v| {
             list_expanded(&mut v, &expanded, show_hidden, &mut types);
             // стовпці, що обчислюються окремо, тут ще без значень — їх упорядкує вкладка
