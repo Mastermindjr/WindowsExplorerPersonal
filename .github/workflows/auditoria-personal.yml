@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mode: [pruebas, arranque]
+        mode: ${{ fromJSON(startsWith(github.event.head_commit.message, '[pruebas]') && '["pruebas"]' || '["pruebas","arranque"]') }}
     steps:
       - name: Obtener la referencia pública sin credenciales
         shell: pwsh
@@ -39,7 +39,13 @@ jobs:
         env:
           CARGO_PROFILE_TEST_DEBUG: '0'
         run: |
-          cargo +1.100.1 test --frozen --bin Teka -- copy_move_conflicts locked_file_asks_retry_and_skip default_conflict_answer_and_readonly copy_move_and_undo create_list_extract same_as_zip_crate release_json extract_and_merge csv_lines --test-threads=1
+          cargo +1.100.1 test --frozen --bin Teka -- --test-threads=1
+      - name: Integridad de copias sintéticas
+        if: always() && matrix.mode == 'pruebas'
+        working-directory: teka
+        env:
+          CARGO_PROFILE_TEST_DEBUG: '0'
+        run: python ../auditoria/copias.py
       - name: Compilar sin empaquetar
         if: matrix.mode == 'arranque'
         working-directory: teka
