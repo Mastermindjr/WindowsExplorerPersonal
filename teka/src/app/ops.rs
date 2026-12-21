@@ -59,6 +59,9 @@ impl App {
 
     /// Поставити файлову операцію в чергу завдань (з записом у журнал і відміною, де можливо).
     pub(super) fn run_op(&mut self, op: FileOp, paths: Vec<PathBuf>, dest: Option<PathBuf>) {
+        if paths.iter().any(|p| !crate::profile::allows(p)) || dest.as_ref().is_some_and(|p| !crate::profile::allows(p)) {
+            self.status(crate::profile::OFFLINE); return;
+        }
         if paths.is_empty() {
             self.status(crate::i18n::t("Нічого не обрано"));
             return;
@@ -137,6 +140,9 @@ impl App {
 
     /// Ставить операцію в чергу — без перевірок і без запитання (їх робить `run_op`).
     pub(super) fn submit_op(&mut self, op: FileOp, paths: Vec<PathBuf>, dest: Option<PathBuf>) {
+        if paths.iter().any(|p| !crate::profile::allows(p)) || dest.as_ref().is_some_and(|p| !crate::profile::allows(p)) {
+            self.status(crate::profile::OFFLINE); return;
+        }
         let what = if paths.len() == 1 {
             format!("«{}»", paths[0].file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default())
         } else {

@@ -73,6 +73,7 @@ pub fn restrict(nav: &mut NavPrefs) {
         nav.autostart = false;
         nav.background = false;
         nav.desktop_dbl = false;
+        nav.label_ads = false;
         nav.backup_auto = false;
         nav.backup_dir.clear();
     }

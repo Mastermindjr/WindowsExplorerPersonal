@@ -288,8 +288,7 @@ impl Pool {
                             continue;
                         }
                         match transfer(&p, &t.src, &t.dst, t.mv, t.replace) {
-                            None => {
-                            }
+                            None => {}
                             Some(e) => {
                                 t.fail.store(true, Ordering::Relaxed);
                                 if !e.is_empty() {
@@ -543,9 +542,7 @@ fn copy_file(run: &mut Run, src: &Path, dst: &Path, mv: bool, replace: bool) -> 
         return true;
     }
     match transfer(&run.p, src, dst, mv, replace) {
-        None => {
-            true
-        }
+        None => true,
         Some(e) => {
             if !e.is_empty() {
                 run.errors.push(e);
@@ -792,6 +789,29 @@ pub fn run(paths: Vec<PathBuf>, dest: PathBuf, mv: bool) -> Result<Option<Undo>,
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn move_reports_failed_source_removal() {
+        use std::os::windows::fs::OpenOptionsExt;
+        let _g = TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let dir = std::env::temp_dir().join(format!("wep-move-{}", std::process::id()));
+        let dest = dir.join("dest");
+        std::fs::create_dir_all(&dest).unwrap();
+        let src = dir.join("item.txt");
+        let dst = dest.join("item.txt");
+        std::fs::write(&src, b"new").unwrap();
+        std::fs::write(&dst, b"old").unwrap();
+        // Allow reads, deny deletion until the handle is closed.
+        let lock = std::fs::OpenOptions::new().read(true).share_mode(3).open(&src).unwrap();
+        set_prefs(1, false, false, 1);
+        let result = run(vec![src.clone()], dest, true);
+        set_prefs(0, false, true, 0);
+        drop(lock);
+        assert!(result.err().is_some_and(|e| e.contains("borrar el origen")));
+        assert_eq!(std::fs::read(src).unwrap(), b"new");
+        assert_eq!(std::fs::read(dst).unwrap(), b"new");
+        std::fs::remove_dir_all(dir).unwrap();
+    }
 
     #[test]
     fn copy_move_conflicts() {

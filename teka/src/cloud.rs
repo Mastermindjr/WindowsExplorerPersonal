@@ -381,40 +381,6 @@ fn send(method: &str, url: &str, headers: &str, body: Body) -> Result<Resp, Stri
     }
 }
 
-/// Простий GET без входу (перевірка оновлень): код відповіді й тіло.
-pub fn http_get(url: &str, headers: &str) -> Result<(u32, Vec<u8>), String> {
-    let r = send("GET", url, headers, Body::None)?;
-    Ok((r.status, r.bytes()?))
-}
-
-/// GET у файл (переспрямування WinINet проходить сам). Повертає код відповіді; файл пишеться лише
-/// для 200. `progress` отримує кількість записаних байтів.
-pub fn http_download(url: &str, headers: &str, to: &Path, cancel: &std::sync::atomic::AtomicBool, progress: &dyn Fn(u64)) -> Result<u32, String> {
-    let r = send("GET", url, headers, Body::None)?;
-    if r.status != 200 {
-        return Ok(r.status);
-    }
-    let mut f = std::fs::File::create(to).map_err(|e| crate::tr!("не вдалося створити «{}»: {e}", to.display(), e))?;
-    let mut buf = vec![0u8; 1 << 16];
-    let mut total = 0u64;
-    loop {
-        if cancel.load(std::sync::atomic::Ordering::Relaxed) {
-            return Ok(r.status);
-        }
-        let mut n = 0u32;
-        if unsafe { InternetReadFile(r.h.0, buf.as_mut_ptr() as _, buf.len() as u32, &mut n) } == 0 {
-            return Err(net_error(crate::i18n::t("завантаження")));
-        }
-        if n == 0 {
-            break;
-        }
-        f.write_all(&buf[..n as usize]).map_err(|e| crate::tr!("запис «{}»: {e}", to.display(), e))?;
-        total += n as u64;
-        progress(total);
-    }
-    f.flush().map_err(|e| e.to_string())?;
-    Ok(r.status)
-}
 
 fn status_text(s: u32) -> String {
     match s {
@@ -495,7 +461,7 @@ fn store_write(base: &str, refresh: Option<&str>) {
     if m.is_empty() {
         let _ = std::fs::remove_file(&p);
     } else if let Some(enc) = serde_json::to_vec(&m).ok().and_then(|j| dpapi(&j, true)) {
-        let _ = std::fs::write(&p, enc);
+        let _ = crate::safe_write::save(&p, &enc);
     }
 }
 

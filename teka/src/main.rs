@@ -179,5 +179,11 @@ fn main() -> eframe::Result<()> {
     // OpenGL (glow). Пробний DirectX 12 (0.44.4) прибрано в 0.44.6: «тіні» під час зміни розміру
     // були й з ним — їх прибирає профіль програми в панелі NVIDIA (див. «Пастки» в CLAUDE.md).
     let options = eframe::NativeOptions { viewport, ..Default::default() };
-    eframe::run_native(i18n::app_name(), options, Box::new(move |cc| Ok(Box::new(app::App::new(cc, cfg, startup)))))
+    let result = eframe::run_native("WindowsExplorerPersonal", options, Box::new(move |cc| Ok(Box::new(app::App::new(cc, cfg, startup)))));
+    if let Err(err) = &result {
+        use windows_sys::Win32::UI::WindowsAndMessaging::{MessageBoxW, MB_ICONERROR};
+        let message = win::wide(&format!("No se pudo iniciar la interfaz gráfica.\n{err}"));
+        unsafe { MessageBoxW(std::ptr::null_mut(), message.as_ptr(), win::wide(profile::title()).as_ptr(), MB_ICONERROR); }
+    }
+    result
 }

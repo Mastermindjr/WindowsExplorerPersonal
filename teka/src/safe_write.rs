@@ -42,6 +42,19 @@ mod tests {
     use super::*;
     use std::os::windows::fs::OpenOptionsExt;
     #[test]
+    fn move_does_not_replace_a_new_destination() {
+        let src = temporary(&std::env::temp_dir().join("src"));
+        let dst = temporary(&src);
+        fs::write(&src, b"source").unwrap();
+        fs::write(&dst, b"target").unwrap();
+        assert!(move_new(&src, &dst).is_err());
+        assert_eq!(fs::read(&dst).unwrap(), b"target");
+        assert_eq!(fs::read(&src).unwrap(), b"source");
+        fs::remove_file(src).unwrap();
+        fs::remove_file(dst).unwrap();
+    }
+
+    #[test]
     fn locked_destination_survives() {
         let p = temporary(&std::env::temp_dir().join("settings"));
         save(&p, b"old").unwrap();

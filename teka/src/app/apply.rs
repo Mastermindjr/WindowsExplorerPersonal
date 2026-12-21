@@ -6,6 +6,13 @@ use super::*;
 impl App {
     pub(super) fn apply(&mut self, a: Action, ctx: &egui::Context) {
         // закріплена вкладка не змінює теку — перехід відкривається новою вкладкою
+        let blocked = match &a {
+            Action::Navigate(_, loc) | Action::NewTab(_, loc) => crate::profile::blocked(loc),
+            Action::Open(_, path, _) | Action::AddFavorite(path) => !crate::profile::allows(path),
+            Action::GoPath(_, s) => !crate::profile::allows(std::path::Path::new(s.trim().trim_matches('"'))),
+            _ => false,
+        };
+        if blocked { self.status(crate::profile::OFFLINE); return; }
         let a = match a {
             Action::Navigate(i, loc) if self.panes[i].tab().locked && loc != self.panes[i].tab().loc => Action::NewTab(i, loc),
             Action::Open(i, path, true) if self.panes[i].tab().locked && matches!(self.panes[i].tab().loc, Loc::Dir(_)) => Action::NewTab(i, Loc::Dir(path)),

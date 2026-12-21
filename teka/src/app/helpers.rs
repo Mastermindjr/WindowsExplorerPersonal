@@ -178,6 +178,7 @@ impl App {
         for w in self.wins.iter().chain(self.parked.iter()) {
             want.extend(w.visible().into_iter().filter_map(|p| w.panes[p].tab().loc.dir().map(Path::to_path_buf)));
         }
+        want.retain(|d| crate::profile::allows(d));
         if want == self.watched {
             return;
         }

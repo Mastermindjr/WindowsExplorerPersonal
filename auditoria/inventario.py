@@ -1,5 +1,6 @@
 """Combina los resultados locales de Cargo y RustSec, sin rutas ni credenciales."""
 import json
+import sys
 from pathlib import Path
 
 work = Path(__file__).resolve().parents[1] / "target"
@@ -46,4 +47,5 @@ print(len(rows), "packages", sum(p["build_script"] for p in rows), "build script
 print("Windows:", [a["id"] for a in findings if a["windows"]])
 result = dict(target="x86_64-pc-windows-msvc", lock_count=report["lockfile"]["dependency-count"],
               advisories=findings, packages=rows)
-Path(__file__).with_name("inventario.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf8")
+name = "inventario-personal.json" if "--personal" in sys.argv else "inventario.json"
+Path(__file__).with_name(name).write_text(json.dumps(result, indent=2) + "\n", encoding="utf8")

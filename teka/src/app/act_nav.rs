@@ -36,6 +36,10 @@ impl App {
                     }
                     None => win::expand_env(s),
                 };
+                if !crate::profile::allows(std::path::Path::new(&s)) {
+                    self.status(crate::profile::OFFLINE);
+                    return None;
+                }
                 if s.is_empty() || s.to_lowercase() == "цей пк" || s.to_lowercase() == crate::i18n::t("цей пк").to_lowercase() {
                     self.tab_mut(i).navigate(Loc::ThisPc);
                 } else {

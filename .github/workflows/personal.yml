@@ -34,7 +34,12 @@ jobs:
           if ($LASTEXITCODE) { throw 'RustSec database' }
           git -C ../db rev-parse HEAD
           $bin = (Get-ChildItem ../audit -Recurse -Filter cargo-audit.exe).FullName
-          & $bin audit --db ../db --no-fetch --file Cargo.lock
+          cargo +stable fetch --locked
+          if ($LASTEXITCODE) { throw 'No se pudo obtener el índice' }
+          $report = & $bin audit --db ../db --no-fetch --deny yanked --file Cargo.lock 2>&1
+          $code = $LASTEXITCODE
+          $report | ForEach-Object { Write-Output "$_" }
+          if ($code -or ($report -match "couldn't check")) { throw 'Revisar RustSec y versiones retiradas' }
       - name: Rust MSVC
         if: matrix.task != 'audit'
         run: |

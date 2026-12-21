@@ -102,6 +102,7 @@ impl TypeNames {
 }
 
 pub fn list_dir(dir: &Path, show_hidden: bool, types: &mut TypeNames) -> std::io::Result<Vec<Entry>> {
+    if !crate::profile::allows(dir) { return Err(std::io::Error::new(std::io::ErrorKind::PermissionDenied, crate::profile::OFFLINE)); }
     let mut out = Vec::new();
     for e in std::fs::read_dir(dir)? {
         let Ok(e) = e else { continue };
@@ -217,6 +218,7 @@ pub fn label_streams_bg(paths: Vec<PathBuf>) -> std::sync::mpsc::Receiver<std::c
 /// Підтеки для меню «›» і мережевих тек дерева: з SSD — одразу; з мережі й дисків, що засинають, — останні відомі (`None` — ще читаються),
 /// а свіжі дочитує фоновий потік.
 pub fn list_subdirs_bg(dir: &Path, show_hidden: bool) -> Option<Vec<(String, PathBuf)>> {
+    if !crate::profile::allows(dir) { return None; }
     use std::time::{Duration, Instant};
     type Subs = (Option<Vec<(String, PathBuf)>>, Option<Instant>);
     static SUBS: std::sync::Mutex<std::collections::BTreeMap<(PathBuf, bool), Subs>> = std::sync::Mutex::new(std::collections::BTreeMap::new());
@@ -245,6 +247,7 @@ pub fn list_subdirs_bg(dir: &Path, show_hidden: bool) -> Option<Vec<(String, Pat
 
 /// Лише підтеки (для дерева та меню «›» у рядку шляху).
 pub fn list_subdirs(dir: &Path, show_hidden: bool) -> Vec<(String, PathBuf)> {
+    if !crate::profile::allows(dir) { return Vec::new(); }
     let Ok(rd) = std::fs::read_dir(dir) else { return Vec::new() };
     let mut v: Vec<(Vec<u8>, String, PathBuf)> = rd
         .flatten()

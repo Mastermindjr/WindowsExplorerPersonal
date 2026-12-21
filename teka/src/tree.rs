@@ -372,6 +372,7 @@ impl Tree {
 
     /// Один розділ дерева; `open` — чи розгорнутий спершу, `force` — змінити стан зараз.
     fn section(&mut self, ui: &mut Ui, cx: &mut TreeCx, key: &str, open: bool, force: Option<bool>) {
+        if crate::profile::local() && key == "network" { return; }
         let ctx = ui.ctx().clone();
         match key {
             "home" => {

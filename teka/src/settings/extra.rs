@@ -494,7 +494,7 @@ impl SettingsWin {
                     ui.label("Google Drive:");
                     ui.add_sized([400.0, 22.0], TextEdit::singleline(&mut n.cloud_gdrive).hint_text("Client ID (…apps.googleusercontent.com)"));
                     ui.end_row();
-                    ui.label(crate::i18n::t("Секрет Google:"));
+                    ui.label("Secreto de Google · solo en memoria");
                     ui.add_sized([400.0, 22.0], TextEdit::singleline(&mut n.cloud_gdrive_secret).password(true).hint_text("Client secret (GOCSPX-…)"));
                     ui.end_row();
                     ui.label("OneDrive:");

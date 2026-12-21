@@ -139,7 +139,10 @@ fn export_named(prefix: &str) -> Result<std::path::PathBuf, String> {
         None => format!("{}", now.duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs())),
     };
     let to = dir.join(format!("{prefix}{stamp}.json"));
-    std::fs::copy(crate::config::path(), &to).map_err(|e| crate::tr!("Не вдалося зберегти копію: {}", crate::model::io_err(&e)))?;
+    let raw = std::fs::read(crate::config::path()).map_err(|e| e.to_string())?;
+    let cfg: crate::config::Config = serde_json::from_slice(&raw).map_err(|e| e.to_string())?;
+    let clean = serde_json::to_vec_pretty(&cfg).map_err(|e| e.to_string())?;
+    crate::safe_write::save(&to, &clean).map_err(|e| crate::tr!("Не вдалося зберегти копію: {}", crate::model::io_err(&e)))?;
     // copy зберігає час зміни teka.json — а копії впорядковуються й «старіють» за часом створення копії
     if let Ok(f) = std::fs::OpenOptions::new().write(true).open(&to) {
         let _ = f.set_modified(now);
@@ -777,6 +780,10 @@ impl SettingsWin {
             }
             _ => {
                 check(ui, &mut self.s.hotkey, crate::i18n::t("Глобальна клавіша Ctrl+Alt+E — показати «Теку» з будь-якої програми"));
+                if crate::profile::private() {
+                    ui.label("Sesión privada · Sin inicio automático, segundo plano ni integración con Explorer.");
+                    return;
+                }
                 head(ui, crate::i18n::t("Фоновий режим"));
                 let n = &mut self.s.nav;
                 check(ui, &mut n.background, crate::i18n::t("Працювати у фоні: значок у треї, закриття вікна лише ховає його"));

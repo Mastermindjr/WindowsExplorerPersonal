@@ -201,16 +201,17 @@ pub fn save(dir: &Path, name: &str, groups: &[&str], note: &str) -> Result<PathB
     v.as_object_mut().unwrap().insert(META.into(), meta);
     let to = target(dir, name);
     let text = serde_json::to_string_pretty(&v).map_err(|e| e.to_string())?;
-    std::fs::write(&to, text).map_err(|e| crate::tr!("Не вдалося зберегти копію: {}", crate::model::io_err(&e)))?;
+    crate::safe_write::save(&to, text.as_bytes()).map_err(|e| crate::tr!("Не вдалося зберегти копію: {}", crate::model::io_err(&e)))?;
     Ok(to)
 }
 
 /// Перевірити й записати нові налаштування (поточні перед цим зберігаються копією).
 fn write_config(v: Value) -> Result<(), String> {
-    serde_json::from_value::<crate::config::Config>(v.clone()).map_err(|e| crate::tr!("Файл налаштувань пошкоджено: {e}", e))?;
+    if crate::profile::private() { return Err("Sesión privada".into()); }
+    let v = serde_json::from_value::<crate::config::Config>(v).map_err(|e| crate::tr!("Файл налаштувань пошкоджено: {e}", e))?;
     let _ = crate::settings::export_backup();
     let text = serde_json::to_string_pretty(&v).map_err(|e| e.to_string())?;
-    std::fs::write(crate::config::path(), text).map_err(|e| crate::tr!("Не вдалося записати teka.json: {}", crate::model::io_err(&e)))
+    crate::safe_write::save(&crate::config::path(), text.as_bytes()).map_err(|e| crate::tr!("Не вдалося записати teka.json: {}", crate::model::io_err(&e)))
 }
 
 /// Обчислити налаштування після відновлення (без запису): `replace_all` — узяти файл як є

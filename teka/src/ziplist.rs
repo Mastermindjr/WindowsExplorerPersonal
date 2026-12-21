@@ -244,7 +244,7 @@ mod tests {
         assert!(super::read(&p, "нема").unwrap().is_none());
         let mut a = zip::ZipArchive::new(std::fs::File::open(&p).unwrap()).unwrap();
         for (i, x) in ix.items.iter().enumerate() {
-            assert_eq!(a.by_index_raw(i).unwrap().name().trim_end_matches('/'), x.name);
+            assert_eq!(a.by_index_raw(i).unwrap().name().unwrap().trim_end_matches('/'), x.name);
         }
         assert_eq!(super::cp437(&[0x80, 0x41, 0xFF]), "ÇA\u{a0}");
         let _ = std::fs::remove_dir_all(&dir);

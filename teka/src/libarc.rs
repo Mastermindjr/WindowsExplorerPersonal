@@ -543,7 +543,7 @@ fn extract_here(arc: &Path, selected: &[String], dest: &Path) -> Result<Vec<Path
         if let Some(p) = out.parent() {
             std::fs::create_dir_all(p).map_err(io)?;
         }
-        let mut f = std::fs::File::create(&out).map_err(io)?;
+        let mut f = std::fs::File::create_new(&out).map_err(io)?;
         let res = r.read(|b| f.write_all(b).map_err(io));
         drop(f);
         if let Err(e) = res {

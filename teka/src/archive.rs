@@ -301,7 +301,7 @@ fn zip_items(zip: &Path) -> Result<Vec<(String, bool, u64, Option<SystemTime>)>,
     let mut v = Vec::new();
     for i in 0..a.len() {
         let Ok(f) = a.by_index_raw(i) else { continue };
-        let name = f.name().replace('\\', "/");
+        let name = f.name().map_err(io)?.replace('\\', "/");
         let is_dir = name.ends_with('/');
         v.push((name.trim_end_matches('/').to_string(), is_dir, f.size(), to_time(f.last_modified())));
     }
@@ -405,6 +405,7 @@ fn zip_extract(zip: &Path, selected: &[String], dest: &Path) -> Result<Option<Un
     let mut created_top: Vec<PathBuf> = Vec::new();
     for i in 0..a.len() {
         let mut f = a.by_index(i).map_err(io)?;
+        if f.is_symlink() { continue; }
         let Some(safe) = f.enclosed_name() else { continue }; // захист від «../» у назвах
         let name = safe.to_string_lossy().replace('\\', "/");
         let Some(rel) = rel_for(&name, selected) else { continue };
@@ -420,7 +421,7 @@ fn zip_extract(zip: &Path, selected: &[String], dest: &Path) -> Result<Option<Un
         if let Some(p) = out.parent() {
             std::fs::create_dir_all(p).map_err(|e| crate::model::io_err(&e))?;
         }
-        let mut o = std::fs::File::create(&out).map_err(|e| format!("«{}»: {}", out.display(), crate::model::io_err(&e)))?;
+        let mut o = std::fs::File::create_new(&out).map_err(|e| format!("«{}»: {}", out.display(), crate::model::io_err(&e)))?;
         std::io::copy(&mut f, &mut o).map_err(io)?;
         drop(o);
         let mt = to_time(f.last_modified());

@@ -196,6 +196,7 @@ impl App {
                     w.page = pg;
                 }
             }
+            Action::OpenBackups if crate::profile::private() => self.status("Sesión privada. Usa --persist para gestionar copias de ajustes."),
             Action::OpenBackups => self.backup_win = Some(crate::backupwin::BackupWin::new(&self.nav.backup_dir)),
             Action::OpenSettings => {
                 self.settings = Some(crate::settings::SettingsWin::new(crate::settings::Settings {
