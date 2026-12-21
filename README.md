@@ -1,3 +1,13 @@
+# WindowsExplorerPersonal
+
+Esta rama contiene una variante portátil de Teka 0.48.0 para Windows x64. Arranca en modo **local y privado**. No tiene actualizador. Para probarla, consulta la [guía del ZIP](PORTATIL.md), la [política del fork](PRIVACY.md) y el [inventario de Windows](auditoria/inventario-personal.json).
+
+La [compilación de personal](https://github.com/Mastermindjr/WindowsExplorerPersonal/actions/workflows/personal.yml) genera un artefacto con el ejecutable, la licencia, el commit y su SHA-256. El flujo también comprueba dependencias, operaciones de archivo y arranque sin ventana. Consulta los [resultados y hashes de la versión portátil](VALIDACION-PERSONAL.md).
+
+## Documentación del proyecto original
+
+Lo que sigue documenta Teka. Las descargas, opciones de actualización y ajustes predeterminados que se describen a continuación pertenecen al original.
+
 <div align="center">
 
 <img src="docs/teka-icon.png" width="112" alt="Teka icon">

@@ -1,4 +1,15 @@
-# Privacy policy · Політика приватності
+# Privacidad de WindowsExplorerPersonal
+
+La aplicación portátil abre una sesión local y privada de forma predeterminada. El perfil se selecciona al arrancar. La configuración guardada no puede activar la red ni la persistencia por sí sola. El actualizador original y el botón que transfería informes de fallos a GitHub se han retirado.
+
+- **Sesión privada.** Configuración inicial limpia. Los ajustes, el historial de navegación, el diario de operaciones, los informes de fallos y los índices de esta sesión no se guardan automáticamente. No elimina datos anteriores. Las operaciones que el usuario solicita, los archivos temporales de otras aplicaciones, el portapapeles, la papelera y los registros de Windows no están incluidos en esta garantía.
+- **Modo local.** No se inician los clientes de nube y transferencia, la exploración de red ni los sondeos de unidades remotas de Teka. Se filtran rutas remotas conocidas al restaurar y al navegar. No constituye una barrera de seguridad frente a servicios de Windows, enlaces del sistema de archivos, extensiones del shell, carpetas de proveedores sincronizados, programas externos o scripts lanzados por el usuario.
+- **Opción `--persist`.** Permite volver a guardar pestañas, ajustes, diario, registros de fallos, copias de configuración y cachés. Usar una carpeta separada con acceso limitado a la cuenta. Las copias pueden incluir rutas, favoritos, nombres de usuario y servidores.
+- **Opción `--online`.** Habilita acceso a proveedores, unidades de red y servicios remotos. Las contraseñas de servidores y el secreto de cliente de Google se utilizan en memoria. El fork no intenta importar contraseñas del Administrador de credenciales de Teka. Con persistencia también activada, las claves de confianza SFTP se guardan en known_hosts y los tokens de renovación en teka-cloud.dat, protegidos con DPAPI. Los datos que se envíen quedan sujetos a las políticas del proveedor.
+
+La [guía](PORTATIL.md) explica cómo probar cada modo. Las declaraciones históricas de Teka que figuran debajo corresponden a la versión original, no a esta variante.
+
+## Original · Privacy policy · Політика приватності
 
 *English below is the reference text; the Ukrainian translation follows.*
 
